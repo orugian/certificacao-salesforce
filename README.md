@@ -1,0 +1,95 @@
+# Simulados de certificação Salesforce
+
+**▶ Abrir o simulado Platform Administrator:** https://orugian.github.io/certificacao-salesforce/platform-administrator.html
+
+Todas as certificações: https://orugian.github.io/certificacao-salesforce/
+
+Ou offline: baixe o repositório (Code → Download ZIP), extraia e dê dois cliques em `index.html`.
+
+Simuladores estáticos para estudar certificações Salesforce. Abrem com dois cliques em `index.html`, sem instalar nada e sem servidor, e funcionam offline. O progresso fica no navegador, com exportação e importação em JSON.
+
+A estrutura e o motor vêm do projeto [simulados-aws-cloud-practitioner](https://github.com/orugian/simulados-aws-cloud-practitioner), adaptados para ler a configuração de cada certificação.
+
+## Certificações
+
+| Certificação | Abrir | Status |
+| --- | --- | --- |
+| Salesforce Certified Platform Administrator | [▶ Simulado online](https://orugian.github.io/certificacao-salesforce/platform-administrator.html) · [`platform-administrator.html`](platform-administrator.html) | 6 simulados · 360 questões |
+
+## Platform Administrator
+
+**Formato da prova (Summer '25):** 60 questões pontuadas, mais até 5 não pontuadas, em 105 minutos. Aprovação com 68%. Escolha única e múltipla seleção.
+
+| Domínio | Peso | Por simulado | No banco |
+| --- | --- | --- | --- |
+| 1. Configuration and Setup | 15% | 9 | 54 |
+| 2. Object Manager and Lightning App Builder | 15% | 9 | 54 |
+| 3. Sales and Marketing Applications | 10% | 6 | 36 |
+| 4. Service and Support Applications | 10% | 6 | 36 |
+| 5. Productivity and Collaboration | 10% | 6 | 36 |
+| 6. Data and Analytics Management | 17% | 10 | 60 |
+| 7. Automation | 15% | 9 | 54 |
+| 8. Agentforce | 8% | 5 | 30 |
+| **Total** | | **60** | **360** |
+
+- **Banco:** 360 questões em inglês, como na prova, sendo 217 de escolha única e 143 de múltipla seleção. Cada alternativa tem uma justificativa em português dizendo por que está certa ou errada. Cada questão também traz a explicação original e o objetivo do guia (28 tópicos). Origem: `platform-admin-mock-exam.html`, convertido por `tools/importar-mock-exam.js`.
+- **Interface e guias:** em português.
+
+### O que o simulador faz
+
+- **Modo prova:** 6 simulados fixos que não repetem questões entre si, mais uma prova aleatória sorteada nas cotas oficiais. Tem 105 minutos de relógio, que continuam correndo com a página fechada, e não mostra correção nem domínio até o envio. Dá para marcar questões, revisar antes de enviar, e a prova é enviada sozinha quando o tempo acaba.
+- **Resultado:** percentual contra o corte de 68% e meta de treino de 80%, desempenho por domínio e por tópico, e gabarito comentado com filtros.
+- **Modo estudo:** filtros por domínio, tópico e origem (todas, nunca respondidas, erradas), com correção imediata.
+- **Domínios do exame:** pesos, pontos-chave por domínio e as 10 pegadinhas mais frequentes, com atalho para estudar cada domínio.
+- **Caderno de erros:** refaz as questões erradas até você acertá-las.
+- **Riscar alternativas:** botão direito, ou Shift + letra, como anotação pessoal.
+- **Atalhos:** A–E escolhe, ← → navega, M marca e Enter responde no estudo.
+
+## Estrutura
+
+```
+index.html                         hub das certificações
+platform-administrator.html        simulador (fica na raiz para abrir por file:// em qualquer navegador)
+assets/app.js                      motor (genérico, lê window.EXAME)
+assets/app.css, assets/fonts.css   visual e fontes auto-hospedadas
+platform-administrator/
+  exame.js                         formato, domínios, pesos, cotas, tópicos, pontos-chave e pegadinhas
+  banco/fonte/*.json               banco original extraído do HTML (fonte editável)
+  banco/fonte/porque/S1..S6.json   justificativas por alternativa (PT-BR) e notas de revisão
+  banco/fonte/correcoes.json       correções editoriais sobre o banco original (enunciado, alternativas, gabarito)
+  banco/questoes.js                banco convertido (gerado; window.BANCO)
+  banco/simulados.js               6 simulados fixos (gerado; window.SIMULADOS)
+  docs/01-escopo-oficial.md        escopo, tópicos do guia e diretrizes de redação
+  docs/02-revisao-gabarito.md      correções aplicadas ao banco original e itens pendentes (gerado)
+tools/importar-mock-exam.js        converte e valida o banco
+tools/servir.js                    servidor local opcional para testes
+```
+
+## Manutenção
+
+```bash
+node tools/importar-mock-exam.js                      # valida e regenera banco/questoes.js e banco/simulados.js
+node tools/importar-mock-exam.js --check              # só valida
+node tools/importar-mock-exam.js ~/Downloads/platform-admin-mock-exam.html   # reimporta de um HTML novo
+```
+
+O importador confere:
+
+- gabarito e alternativas;
+- quantidade pedida no enunciado contra o gabarito;
+- duplicatas;
+- uma justificativa por alternativa;
+- mapeamento de cada questão para um dos 8 domínios e 28 tópicos;
+- cotas por domínio em cada simulado.
+
+Ele só grava quando não há erros.
+
+### Nova certificação
+
+1. Crie a pasta, por exemplo `platform-app-builder/`, com um `exame.js` no mesmo formato.
+2. Gere o `banco/questoes.js` e o `banco/simulados.js`.
+3. Copie `platform-administrator.html` para a raiz com o novo nome, troque os caminhos dos scripts e adicione a certificação ao hub. As páginas ficam na raiz e só carregam arquivos de subpastas; navegadores como o Safari podem restringir caminhos com `../` quando o arquivo é aberto direto do disco.
+
+O motor não precisa mudar.
+
+> Simulador de estudo independente. Não é afiliado à Salesforce.

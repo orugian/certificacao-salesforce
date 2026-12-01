@@ -1,0 +1,204 @@
+{
+  "_sobre": "Correções aplicadas por tools/importar-mock-exam.js sobre o banco original (chave: <simulado>#<id original>). O arquivo original não é alterado. Campos: text, options, answer, explanation (sem objetivos herda os do original) e porque (lista completa ou { letra: texto } só para as alternativas alteradas).",
+  "1#6": {
+    "motivo": "Lightning Sync é legado e não está disponível para novas implementações. A questão passou a cobrar a solução atual de sincronização com Outlook/Exchange: Einstein Activity Capture.",
+    "text": "A company's field sales reps use the Salesforce mobile app, Outlook email, and the Outlook calendar. The sales manager wants the reps' events and contacts to sync automatically between Microsoft Exchange and Salesforce, without reps having to log each item manually. The company uses Lightning Experience and is setting up this integration for the first time. What should the Salesforce Administrator configure?",
+    "options": {
+      "A": "Lightning Sync, with 'Sync event series' enabled in its configuration",
+      "B": "The Outlook integration add-in, which syncs events and contacts automatically in the background",
+      "C": "Einstein Activity Capture, with a sync configuration for events and contacts",
+      "D": "A Data Import Wizard job that imports Outlook events every night"
+    },
+    "answer": "C",
+    "explanation": "<b>Einstein Activity Capture is Salesforce's current solution to sync events and contacts between Microsoft Exchange or Google and Salesforce.</b> Sync configurations define which events and contacts sync and in which direction, and emails can also be captured to the Activity Timeline.\nLightning Sync is a legacy product that is no longer available for new implementations. The Outlook integration lets users work with Salesforce records inside Outlook and log emails and events manually, but it does not sync data in the background. The Data Import Wizard does not import events and cannot schedule recurring loads.",
+    "porque": [
+      "Lightning Sync é a solução legada de sincronização e não está disponível para novas implementações; a Salesforce indica o Einstein Activity Capture no lugar.",
+      "A Outlook integration mostra registros do Salesforce dentro do Outlook e permite registrar e-mails e eventos manualmente, mas não sincroniza eventos e contatos sozinha em segundo plano.",
+      "O Einstein Activity Capture conecta as contas Microsoft Exchange e sincroniza eventos e contatos com o Salesforce conforme a sync configuration, sem registro manual pelos vendedores.",
+      "O Data Import Wizard não importa eventos nem agenda cargas recorrentes, e uma importação não é uma sincronização contínua entre os sistemas."
+    ]
+  },
+  "1#20": {
+    "motivo": "Com 7 milhões de registros, a resposta dependia da versão da API: o Data Loader documenta até 5 milhões pela Bulk API, e acima disso a Salesforce indica parceiros. O volume passou a 3 milhões e o enunciado exige ferramenta gratuita da Salesforce, deixando o Data Loader inequívoco.",
+    "text": "A Salesforce Administrator needs to load 3 million Account records from a CSV file into Salesforce, using a free tool that is provided and supported by Salesforce. Which tool should the administrator use?",
+    "options": {
+      "A": "Data Import Wizard",
+      "B": "It is not possible to load 3 million records",
+      "C": "A third-party data loading tool from AppExchange",
+      "D": "Data Loader"
+    },
+    "answer": "D",
+    "explanation": "<b>Data Loader is the free client application from Salesforce for loading large data volumes through the API.</b> It is recommended for loads from 50,000 up to 5 million records and uses the Bulk API for large jobs.\nThe Data Import Wizard handles up to 50,000 records per import. Third-party tools can load large volumes but are not provided and supported by Salesforce, which the requirement asks for.",
+    "porque": [
+      "O Data Import Wizard importa até 50.000 registros por vez, muito abaixo dos 3 milhões necessários.",
+      "A plataforma suporta cargas desse volume: o Data Loader carrega milhões de registros usando a Bulk API.",
+      "Ferramentas de terceiros também fazem a carga, mas não são gratuitas da Salesforce nem suportadas por ela, como o requisito exige.",
+      "O Data Loader é o cliente gratuito da Salesforce para cargas via API e atende volumes de até 5 milhões de registros com a Bulk API."
+    ]
+  },
+  "2#2": {
+    "motivo": "First Name não é obrigatório no objeto User, e a alternativa correta omitia campos que são obrigatórios (time zone, locale, idioma e codificação de e-mail). A alternativa C passou a listar exatamente os campos obrigatórios.",
+    "options": {
+      "A": "First Name, Last Name, ProfileId, and User License",
+      "B": "First Name, Last Name, Email, ProfileId, and Role",
+      "C": "Last Name, Username, Alias, Email, ProfileId, Time Zone, Locale, Language, and Email Encoding",
+      "D": "First Name, Username, Email, Role, and User License"
+    },
+    "explanation": "<b>To insert users with Data Loader, the required fields are Username, LastName, Alias, Email, ProfileId (the profile ID, not its name), TimeZoneSidKey, LocaleSidKey, LanguageLocaleKey, and EmailEncodingKey.</b>\nFirst Name is optional. Role is optional and defaults to none. The user license is not a field to fill in: it comes from the profile assigned to the user.",
+    "porque": {
+      "C": "Lista exatamente os campos obrigatórios do User: Username, LastName, Alias, Email, ProfileId e os campos de fuso horário, locale, idioma e codificação de e-mail (TimeZoneSidKey, LocaleSidKey, LanguageLocaleKey, EmailEncodingKey)."
+    }
+  },
+  "2#33": {
+    "motivo": "Lightning Sync é legado. A questão passou a cobrar o que o Einstein Activity Capture sincroniza com o Microsoft Exchange (eventos e contatos).",
+    "text": "Which of the following can be synced between Salesforce and Microsoft Exchange using Einstein Activity Capture?",
+    "options": { "A": "Events", "B": "Contacts", "C": "Cases", "D": "Tasks" },
+    "answer": ["A", "B"],
+    "explanation": "<b>Einstein Activity Capture syncs contacts and events between Microsoft Exchange or Google and Salesforce</b>, according to the sync configurations defined by the administrator. It also captures emails to the Activity Timeline of related records.\nCases are not synced with Exchange, and tasks are not part of the Einstein Activity Capture sync.",
+    "porque": [
+      "Eventos sincronizam entre o calendário do Exchange e o Salesforce conforme a sync configuration do Einstein Activity Capture.",
+      "Contatos sincronizam entre o Exchange e o Salesforce conforme a sync configuration do Einstein Activity Capture.",
+      "O objeto Case não é sincronizado com o Exchange; e-mails podem aparecer na Activity Timeline de registros relacionados, mas o caso em si não sincroniza.",
+      "Tarefas não fazem parte da sincronização do Einstein Activity Capture, que cobre apenas contatos e eventos."
+    ]
+  },
+  "3#11": {
+    "motivo": "Usuários externos de verdade recebem licenças e perfis de Experience Cloud, não um perfil interno clonado. O cenário passou a tratar de auditores internos temporários, mantendo o conceito cobrado (Minimum Access clonado com leitura).",
+    "text": "All users in a Salesforce org have been assigned a profile that allows them to read, create, edit, and delete records of most of the standard objects. The Salesforce Administrator needs to provide access to a group of temporary internal auditors with Salesforce licenses but would like to ensure that they have read-only access to all the major standard objects. What is the best way to accomplish this?",
+    "options": {
+      "A": "Clone the 'Minimum Access' standard profile, edit this new custom profile to add read-only access to the necessary objects, and assign it to the auditors",
+      "B": "Assign the 'Standard User' profile but deselect the 'Delete All' permission on the user records of the auditors",
+      "C": "Assign the 'Minimum Access' standard profile and create a permission set to remove delete permission on all the objects",
+      "D": "Clone the 'Standard User' profile to create a new custom profile that does not grant the delete permission and assign it to the auditors"
+    },
+    "explanation": "<b>Standard profiles cannot be edited, so the administrator clones the 'Minimum Access' profile, which grants almost nothing, and adds only Read on the required objects.</b> This follows least privilege. An equally valid modern pattern is to assign 'Minimum Access - Salesforce' and grant read access through a permission set.\nPermission sets only grant permissions; they never remove them. Cloning 'Standard User' and removing only Delete still leaves Create and Edit. There is no 'Delete All' permission on the user record.",
+    "porque": {
+      "A": "Clonar o Minimum Access, que concede quase nada, e adicionar apenas Read nos objetos necessários segue o menor privilégio e garante somente leitura aos auditores.",
+      "D": "Clonar o Standard User e tirar só Delete ainda mantém Create e Edit, então os auditores não ficariam somente leitura."
+    }
+  },
+  "4#44": {
+    "motivo": "A afirmação de que a linha de comando do Data Loader só roda no Windows está desatualizada: versões recentes incluem o modo batch também para macOS. A alternativa D passou a afirmar o que é verdade em qualquer sistema (automação por linha de comando).",
+    "options": {
+      "A": "Data Loader is only available for Mac",
+      "B": "Data Loader is only available for Windows",
+      "C": "Data Loader runs on both Windows and Mac operating systems",
+      "D": "Data Loader can run from the command line (batch mode) to automate scheduled data operations"
+    },
+    "explanation": "<b>Data Loader is a desktop client that runs on both Windows and macOS.</b> Besides the graphical interface, it can run from the command line in batch mode, which lets administrators automate and schedule imports and exports.",
+    "porque": {
+      "D": "Além da interface gráfica, o Data Loader roda por linha de comando em batch mode, o que permite automatizar e agendar importações e exportações."
+    }
+  },
+  "5#11": {
+    "motivo": "Enhanced Lists e a permissão 'Mass Edits from Lists' são configurações do Salesforce Classic e não têm efeito no Lightning Experience, que a questão cita. A questão passou a cobrar as condições reais para editar vários registros de uma list view no Lightning.",
+    "text": "A user has asked whether it is possible to edit multiple records directly in a list view and save the changes at the same time in Lightning Experience. Which conditions must be met for this to work?",
+    "options": {
+      "A": "The user must have the 'Mass Edits from Lists' permission",
+      "B": "The list view must show records of a single record type",
+      "C": "Bulk Record Updates must be enabled from the settings menu",
+      "D": "Enhanced lists must be enabled in the User Interface settings",
+      "E": "The user must have edit access to the records and fields being changed"
+    },
+    "answer": ["B", "E"],
+    "explanation": "<b>In Lightning Experience, users can inline edit several records in a list view and save them together, as long as the list view contains records of a single record type and the user has edit access to the records and fields.</b> Inline editing is not available in the Recently Viewed list view.\nThe 'Mass Edits from Lists' permission and enhanced lists are Salesforce Classic settings and have no effect in Lightning Experience. There is no 'Bulk Record Updates' setting.",
+    "porque": [
+      "A permissão 'Mass Edits from Lists' vale para o Salesforce Classic; no Lightning Experience ela não habilita nem bloqueia a edição em massa nas list views.",
+      "O Lightning só permite editar vários registros inline numa list view quando todos são do mesmo record type.",
+      "Não existe uma configuração 'Bulk Record Updates' no Salesforce.",
+      "Enhanced lists é um recurso do Salesforce Classic e não tem efeito nas list views do Lightning Experience.",
+      "A edição inline respeita a segurança: o usuário precisa de acesso de edição aos registros e de permissão de edição nos campos (FLS)."
+    ]
+  },
+  "5#20": {
+    "motivo": "Duas das três respostas esperadas não atendiam ao requisito: o Path não fica no page layout, e uma nova página não ativada não esconde nada dos vendedores. Só a visibilidade do componente por filtro esconde o Path da equipe de vendas e o mantém para os outros departamentos. A questão passou a ter uma única resposta.",
+    "text": "Global Insurance has recently switched to Lightning Experience. The sales manager would like the sales representatives to be trained on how the Path functionality works before they start using it, so the sales team must not see the component until training is completed. Teams from other departments, such as Accounts Receivable, must keep seeing it on the same page. What should the Salesforce Administrator do?",
+    "options": {
+      "A": "Modify the existing Opportunity record page and remove the Path component",
+      "B": "Create a new Opportunity record page with the component but do not activate it yet",
+      "C": "Set a component visibility filter on the Path component so it is hidden for the sales team profile until training is completed",
+      "D": "Remove the component from the Opportunity page layout temporarily",
+      "E": "Record pages cannot be modified in Lightning Experience"
+    },
+    "answer": "C",
+    "explanation": "<b>Component visibility filters in the Lightning App Builder show or hide a component on a Lightning record page based on conditions such as the user's profile.</b> A filter that hides the Path component for the sales team profile keeps it visible to other departments on the same page, and it can be removed once training is completed.\nRemoving the component from the page hides it from everyone. A new page that is not activated changes nothing for current users. Path is a Lightning page component, not part of the page layout.",
+    "porque": {
+      "B": "Uma nova página não ativada não muda o que os usuários veem hoje: se a página atual tem o Path, os vendedores continuam vendo; se não tem, os outros departamentos também não veem.",
+      "C": "O filtro de visibilidade do componente, por perfil, esconde o Path só para a equipe de vendas e mantém visível para Accounts Receivable e os demais na mesma página.",
+      "D": "O Path é um componente da Lightning record page, não do page layout; e removê-lo da página o tiraria de todos os departamentos."
+    }
+  },
+  "5#44": {
+    "motivo": "Uma Dynamic Action só esconde o botão Delete na record page; a exclusão continuaria possível por list views, API e Data Loader, então ela não garante o requisito 'ninguém pode excluir'. O enunciado passou a pedir o que a Dynamic Action de fato faz: esconder o botão na página.",
+    "text": "When an Opportunity Stage is updated to 'Closed Won', the Sales team would like the Delete button to be hidden on the Opportunity record page for every user except the VP of Sales. What can the Salesforce Administrator customize to achieve this?",
+    "options": {
+      "A": "Create an assignment rule to assign record deletion to the VP of Sales",
+      "B": "Create an approval process to lock the record once the Stage field is updated",
+      "C": "Remove the Delete button from the page layout for other users",
+      "D": "Create a dynamic action with a filter for the Opportunity Stage and the user's role"
+    },
+    "explanation": "<b>Dynamic Actions in the Lightning App Builder show or hide an action on a Lightning record page based on record fields and user attributes.</b> The Delete action can be shown only when the Stage is not 'Closed Won', or when the user's role is 'VP of Sales'.\nThis controls the button on the record page only. To block deletion everywhere (list views, API, Data Loader), the administrator would also remove the Delete object permission or use a before-delete flow with a Custom Error. Assignment rules route Leads and Cases, an approval process lock is not an approval scenario, and a page layout cannot condition the button on the Stage.",
+    "porque": {
+      "C": "O page layout não tem condição por estágio nem por role: remover o Delete esconderia o botão de todos que usam o layout, em qualquer estágio.",
+      "D": "A Dynamic Action no Lightning App Builder exibe o Delete só quando o estágio não é Closed Won ou quando o usuário tem o role VP of Sales, escondendo o botão dos demais na record page."
+    }
+  },
+  "5#60": {
+    "motivo": "Um dependent picklist só filtra os valores disponíveis de Close Reason; não obriga o preenchimento quando a oportunidade é fechada. A questão passou a ter uma única resposta: a validation rule.",
+    "text": "ABC Corporation's Sales Director wants to ensure that before an opportunity record is closed, the opportunity 'Close Reason' field must be populated. What should the Salesforce Administrator do?",
+    "options": {
+      "A": "Create a validation rule that references the 'Stage' and 'Close Reason' fields",
+      "B": "Create a dependent picklist field based on the opportunity's stage",
+      "C": "Make the 'Close Reason' field required on the page layout",
+      "D": "Make the 'Close Reason' field required on the Opportunity object"
+    },
+    "answer": "A",
+    "explanation": "<b>A validation rule can check whether the Stage is 'Closed Won' or 'Closed Lost' and 'Close Reason' is blank, and block the save with an error message.</b> It applies to every save path, including the API and Data Loader.\nA dependent picklist only filters which Close Reason values are available for each stage; it does not make the field required. Making the field required on the page layout or the object would require it at every stage, not only when closing.",
+    "porque": {
+      "B": "Um dependent picklist só filtra quais valores de Close Reason aparecem para cada estágio; não impede salvar a oportunidade fechada com o campo em branco."
+    }
+  },
+  "6#3": {
+    "motivo": "Uma sharing rule para um Manager Group atende ao gestor de um usuário específico, não do dono de cada registro, o que exigiria uma regra por funcionário. A alternativa C passou a descrever o compartilhamento de cada avaliação com o Managers group do funcionário, que atende ao requisito.",
+    "options": {
+      "A": "Ensure that the role hierarchy reflects the reporting hierarchy",
+      "B": "Ensure that the 'Grant Access Using Hierarchies' Checkbox is deselected",
+      "C": "Share each Performance Review with the Managers group of the staff member it belongs to",
+      "D": "Ensure that the 'Grant Access Using Hierarchies' Checkbox is selected",
+      "E": "Ensure that the 'Manager Groups' setting is selected on the Sharing Settings page"
+    },
+    "porque": {
+      "C": "Com a hierarquia desligada, compartilhar cada avaliação com o Managers group do funcionário (manualmente ou por automação) dá acesso ao gestor direto e aos gestores acima dele na cadeia definida pelo campo Manager."
+    }
+  },
+  "6#55": {
+    "motivo": "Desde Spring '25 o Flow Builder também orquestra aprovações em várias etapas, o que tornava a alternativa D defensável. A alternativa D passou a ser Process Builder, que não pode mais ser usado para automação nova, deixando o Approval Process como única resposta.",
+    "options": {
+      "A": "Apex Trigger",
+      "B": "Schema Builder",
+      "C": "Approval Process",
+      "D": "Process Builder"
+    },
+    "explanation": "<b>An approval process is the declarative tool for routing a record through approval steps.</b> Two steps with entry criteria reflecting the discount percentages send discounts up to 40% to the Sales Manager and above 40% to the CEO, with record locking and approval history.\nSchema Builder is used to view and design the data model. Process Builder can no longer be used to create new automation. An Apex trigger could meet the requirement with code, but Salesforce recommends declarative tools when they are enough.",
+    "porque": {
+      "D": "O Process Builder está descontinuado para automação nova: não é possível criar processos novos, e ele nunca teve etapas de aprovação com aprovadores."
+    }
+  },
+  "2#7": {
+    "motivo": "Na fonte, as alternativas, o gabarito e a explicação foram copiados da questão 2#17 (case team / manual sharing) e não respondiam ao enunciado sobre ocultar o app de RH.",
+    "options": {
+      "A": "Set the Org-Wide Default of the HR objects to 'Private' for the sales team profile",
+      "B": "Create a sharing rule that excludes the sales team from the HR records",
+      "C": "Remove the HR app from the assigned apps (app visibility) of the sales team's profile",
+      "D": "Set the HR tabs to 'Tab Hidden' in the sales team's profile"
+    },
+    "answer": ["C", "D"],
+    "explanation": "<b>Access to apps and tabs is controlled by the user's profile and permission sets, not by the sharing model.</b> Removing the HR app from the profile's assigned apps hides it from the App Launcher, and setting the HR tabs to 'Tab Hidden' prevents the sales team from opening them. To also block the data itself, remove the object permissions for the HR objects from the sales team's profile and permission sets.\nOrg-Wide Defaults apply to the whole org, not to a profile, and sharing rules only grant additional access; they never restrict it.\n\n<b>Objective:</b> Configuration and Setup\n<b>Detailed Objective:</b> Given a scenario, determine the appropriate use of a custom profile or permission set using the various profile settings and permissions",
+    "porque": [
+      "Org-Wide Defaults valem para a org inteira, não por perfil, e controlam acesso a registros; não escondem o app nem as abas de RH.",
+      "Sharing rules só abrem acesso adicional a registros, nunca restringem, e não controlam a visibilidade de apps ou abas.",
+      "A visibilidade de apps no perfil (Assigned Apps) define quais apps aparecem no App Launcher; tirar o app de RH do perfil de vendas o esconde da equipe.",
+      "Tab Hidden no perfil impede que a equipe de vendas veja ou acesse as abas do app de RH, mesmo por URL ou pela barra de navegação."
+    ]
+  }
+}

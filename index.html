@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Certificações Salesforce · Simulados</title>
+  <meta name="description" content="Simulados e preparação para certificações Salesforce.">
+  <meta name="theme-color" content="#032D60">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B5CAB'/%3E%3Cpath d='M8 21.5l5 4.5 11-15' stroke='%23F2F2F2' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="assets/app.css">
+  <style>
+    .hub-lista { display: grid; gap: 10px; margin-top: 32px; }
+    .hub-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 18px; align-items: center; padding: 18px 20px; background: var(--branco); border-radius: var(--r4); box-shadow: var(--anel); text-decoration: none; color: inherit; }
+    a.hub-item:hover { box-shadow: var(--anel-forte); }
+    .hub-item .sigla { grid-row: span 2; display: inline-grid; place-items: center; height: 44px; min-width: 56px; padding: 0 8px; background: var(--azul); color: var(--papel); font: 600 16px/1 var(--label); letter-spacing: .06em; border-radius: 0 var(--r2) var(--r2) 0; }
+    .hub-item.breve { box-shadow: inset 0 0 0 1px rgba(11, 92, 171, .14); background: transparent; }
+    .hub-item.breve .sigla { background: rgba(11, 92, 171, .14); color: var(--muted); }
+    .hub-item .nome { font: 500 24px/1 var(--display); text-transform: uppercase; color: var(--azul); }
+    .hub-item.breve .nome { color: var(--muted); }
+    .hub-item .sub { font-size: 14px; color: var(--muted); }
+    .hub-item .lado { grid-row: span 2; text-align: right; }
+    .hub-item .lado .num { display: block; font: 300 34px/.9 var(--display); color: var(--azul); }
+    .hub-main { padding: 56px clamp(20px, 5vw, 72px) 80px; }
+    @media (max-width: 560px) { .hub-item { grid-template-columns: auto minmax(0, 1fr); } .hub-item .lado { grid-row: auto; grid-column: 1 / -1; text-align: left; } }
+  </style>
+</head>
+<body>
+  <main class="hub-main">
+    <div class="wrap">
+      <h1>Certificações Salesforce</h1>
+      <p class="lead">Simulados no formato oficial de cada prova, com modo estudo, caderno de erros e guia dos domínios. O progresso fica salvo neste navegador.</p>
+      <div class="hub-lista" id="lista">
+        <a class="hub-item" href="platform-administrator.html" data-cert="platform-administrator" data-chave="sf-platform-admin.v1">
+          <span class="sigla">ADM</span>
+          <span class="nome">Platform Administrator</span>
+          <span class="lado" data-progresso>Disponível</span>
+          <span class="sub">60 questões · 105 min · corte 68% · 8 domínios · 6 simulados + prova aleatória</span>
+        </a>
+        <div class="hub-item breve" aria-disabled="true">
+          <span class="sigla">APB</span><span class="nome">Platform App Builder</span><span class="lado sub">Em breve</span>
+          <span class="sub">Próxima certificação da trilha</span>
+        </div>
+        <div class="hub-item breve" aria-disabled="true">
+          <span class="sigla">AADM</span><span class="nome">Platform Administrator II</span><span class="lado sub">Em breve</span>
+          <span class="sub">Antiga Advanced Administrator</span>
+        </div>
+      </div>
+      <p class="nota" style="margin-top:28px">Simulador de estudo independente. Não é afiliado à Salesforce.</p>
+    </div>
+  </main>
+  <script>
+    // Mostra o melhor resultado de prova de cada certificação disponível.
+    document.querySelectorAll('[data-chave]').forEach(el => {
+      let s = null;
+      try { s = JSON.parse(localStorage.getItem(el.dataset.chave)); } catch (e) { /* sem progresso */ }
+      const provas = s && Array.isArray(s.historico) ? s.historico.filter(h => h.modo === 'prova' && h.total) : [];
+      if (!provas.length) return;
+      const melhor = Math.max(...provas.map(h => Math.round(100 * h.acertos / h.total)));
+      el.querySelector('[data-progresso]').innerHTML = '<span class="num">' + melhor + '%</span><span class="sub">melhor prova · ' + provas.length + ' tentativa' + (provas.length > 1 ? 's' : '') + '</span>';
+    });
+  </script>
+</body>
+</html>

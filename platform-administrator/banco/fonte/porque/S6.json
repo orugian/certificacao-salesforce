@@ -1,0 +1,373 @@
+{
+  "PA-S6-01": { "porque": [
+    "O Topic delimita a área de atuação do agente: tem descrição, escopo, instruções e as actions que ele pode executar, como consultas de status de pedido. É o bloco que define o que o agente discute e faz.",
+    "Validation Rule valida dados ao salvar registros; não tem relação com o escopo de conversa ou as ações de um agente no Agent Builder.",
+    "Page layout organiza campos e related lists na página de registro; não define o que um agente do Agentforce pode tratar ou executar.",
+    "Permission Set controla o acesso de usuários e do usuário do agente a objetos e ao próprio agente, mas não define o assunto nem as ações de uma área de negócio."
+  ] },
+  "PA-S6-02": { "porque": [
+    "Toxic Language Detection avalia e sinaliza conteúdo ofensivo ou nocivo nas respostas; não remove números de cartão do prompt antes do envio ao LLM.",
+    "Zero Data Retention garante que o provedor do LLM não armazena prompts e respostas, mas os dados sensíveis ainda seriam enviados e vistos durante o processamento.",
+    "Prompt Defense adiciona instruções de proteção contra manipulação e prompt injection; não identifica nem mascara dados sensíveis como números de cartão.",
+    "Data Masking do Einstein Trust Layer detecta PII e dados como números de cartão e os substitui por placeholders antes de o prompt sair para o LLM externo, reidentificando na resposta."
+  ] },
+  "PA-S6-03": { "porque": [
+    "A role hierarchy não segue a estrutura organizacional e reestruturá-la afetaria o acesso a todos os objetos; além disso, gestores de outro ramo com role superior continuariam vendo as avaliações.",
+    "Desmarcar Grant Access Using Hierarchies (possível em objetos custom) impede que usuários com role superior, mas que não são gestores do funcionário, vejam a avaliação via role hierarchy.",
+    "Com a hierarquia desligada, uma sharing rule direcionada ao Manager Group dá acesso ao gestor direto e aos gestores acima dele na cadeia de Manager (campo do usuário), que é o requisito.",
+    "Manter Grant Access Using Hierarchies marcado abriria as avaliações a qualquer usuário com role acima do dono, inclusive quem não é gestor do funcionário, violando o requisito.",
+    "Ativar Manager Groups nas Sharing Settings cria grupos baseados no campo Manager do usuário, que passam a poder ser usados em sharing rules e compartilhamento manual."
+  ], "revisar": "Sharing rules para Manager Groups apontam para o grupo de gestores de um usuário específico, não do dono de cada registro; na prática exigiria uma regra por funcionário (ou Apex/compartilhamento manual). O gabarito é o esperado no exame, mas a solução é pouco escalável." },
+  "PA-S6-04": { "porque": [
+    "Validation Rules são definidas no objeto e rodam em todo salvamento, independentemente do layout; não são elementos que se arrastam para um page layout.",
+    "Record Types são definidos no objeto e recebem page layouts via atribuição; o record type não é um elemento adicionado dentro do layout.",
+    "List views pertencem à home/tab do objeto e são criadas separadamente; não são componentes de um page layout de registro.",
+    "Campos custom (e padrão) são os elementos típicos adicionados ao page layout pelo editor, junto com seções, related lists, botões e actions."
+  ] },
+  "PA-S6-05": { "porque": [
+    "Campos custom excluídos ficam na lista Deleted Fields por 15 dias e podem ser restaurados (Undelete) nesse período, com dados; depois são apagados definitivamente.",
+    "A restauração não é indefinida: após 15 dias o campo e seus dados são removidos permanentemente, ou antes, se o admin usar Erase.",
+    "30 dias não é o prazo de retenção de campos custom excluídos; o prazo aplicado pela Salesforce é de 15 dias.",
+    "Dentro de 15 dias o campo pode ser restaurado pela lista Deleted Fields do objeto, então não é verdade que nunca pode ser recuperado."
+  ] },
+  "PA-S6-06": { "porque": [
+    "Login Forensics foca em padrões de login por usuário (médias, horários, IPs); contagem de logins agregada por profile não está entre suas métricas.",
+    "Login Forensics identifica usuários que fizeram login acima da média, um sinal de possível uso indevido de credenciais.",
+    "Login Forensics aponta usuários que fizeram login fora do horário comercial, ajudando a detectar acessos suspeitos.",
+    "Contagem de logins por role e profile não é uma métrica do Login Forensics; ele analisa comportamento individual de usuários.",
+    "Login Forensics calcula a média de logins por usuário num período definido, base para identificar quem foge do padrão."
+  ] },
+  "PA-S6-07": { "porque": [
+    "Uma Validation Rule só bloquearia o salvamento após a escolha errada; não filtra as opções exibidas na busca do lookup, pior experiência que um lookup filter.",
+    "Contact e Account no Case são campos lookup padrão; picklists dependentes exigiriam manter listas estáticas de nomes e não restringiriam o lookup real.",
+    "É possível sim: lookup filters (dependent lookups) podem referenciar outro campo do mesmo registro, como a conta do Case.",
+    "Um lookup filter (dependent lookup) no campo Contact com critério Contact.AccountId igual a Case.AccountId mostra apenas contatos da conta informada no Case."
+  ] },
+  "PA-S6-08": { "porque": [
+    "Acceptable não é uma das faixas de nota do Health Check; as faixas são Excellent, Very Good, Good, Poor e Very Poor.",
+    "Satisfactory não é uma classificação usada pelo Security Health Check.",
+    "Pontuações de 70% a 79% no Health Check correspondem à nota Good, então 75% cai nessa faixa.",
+    "Fair não existe na escala do Health Check; abaixo de Good vêm Poor (55-69%) e Very Poor (54% ou menos)."
+  ] },
+  "PA-S6-09": { "porque": [
+    "Path não é exclusivo de Opportunity; pode ser criado para vários objetos padrão, incluindo Campaign, e para objetos custom no Lightning Experience.",
+    "Path se baseia num picklist do objeto: cria-se o picklist de estágio, configura-se o Path com campos-chave e Guidance for Success e adiciona-se o componente Path à Lightning page de Campaign.",
+    "Apenas criar o picklist e editar a página não gera a visualização por etapas com orientação; falta configurar o Path em Setup.",
+    "Record Type não é obrigatório para usar Path, e sem criar o Path em si a representação visual com guidance não existe."
+  ] },
+  "PA-S6-10": { "porque": [
+    "Field History Tracking registra valor antigo, novo, usuário e data das alterações nos campos selecionados, e o report Opportunity Field History permite monitorar essas mudanças.",
+    "Org-Wide Defaults definem o acesso base a registros; não registram nem mostram alterações feitas nos campos.",
+    "View All no objeto só dá visibilidade a todos os registros; não cria histórico de alterações de campos.",
+    "View All Data é uma permissão ampla de leitura que fere o menor privilégio e, ainda assim, não rastreia mudanças de valores de campos."
+  ] },
+  "PA-S6-11": { "porque": [
+    "O limite de dois master-detail é por objeto filho; no many-to-many os master-detail ficam em cada junction object, então não impede relacionar o objeto custom a 5 objetos.",
+    "Cada many-to-many exige um junction object custom com dois master-detail; para 5 objetos padrão são necessários vários junction objects, o que depende da cota de objetos custom da org.",
+    "Não existe limite de dois relacionamentos many-to-many por objeto; o que existe é o limite de dois master-detail por objeto filho (junction).",
+    "Dois master-detail é o limite por objeto filho, mas o many-to-many usa junction objects separados, então o objeto custom pode participar de vários relacionamentos."
+  ] },
+  "PA-S6-12": { "porque": [
+    "A role hierarchy cria a estrutura de compartilhamento vertical: usuários acima na hierarquia herdam acesso aos registros de quem está abaixo.",
+    "Org-Wide Defaults definem o nível mais restritivo (baseline) de acesso; abrir acesso adicional é papel de role hierarchy, sharing rules, teams e manual sharing.",
+    "Sharing rules só ampliam acesso a partir do OWD; nunca podem restringir além do baseline definido nas Org-Wide Defaults.",
+    "A role hierarchy abre acesso verticalmente (para cima); compartilhamento horizontal entre grupos é feito com sharing rules ou public groups."
+  ] },
+  "PA-S6-13": { "porque": [
+    "A criação de Opportunity é opcional: na conversão há a opção Don't create an opportunity upon conversion.",
+    "Leads convertidos ficam ocultos nas list views de Leads; só usuários com View and Edit Converted Leads conseguem vê-los.",
+    "Na tela de conversão o usuário escolhe o Record Owner dos registros de Account, Contact e Opportunity gerados.",
+    "Ao converter, a Salesforce preenche automaticamente o nome da Opportunity a partir da empresa do lead, que pode ser editado na tela de conversão."
+  ] },
+  "PA-S6-14": { "porque": [
+    "Release updates não dependem de revisão do admin para entrar em vigor; são aplicadas automaticamente na data de enforcement.",
+    "Na data de enforcement anunciada, a Salesforce aplica a release update automaticamente em todas as orgs, revisada ou não.",
+    "Testar em sandbox é recomendado, mas não é condição para aplicação; a update é imposta na data de enforcement em produção e sandbox.",
+    "A página Release Updates traz passos para avaliar o impacto, testar e ativar a update antecipadamente, antes da data de enforcement."
+  ] },
+  "PA-S6-15": { "porque": [
+    "Faturamento e processamento de pagamentos não são funções nativas de Quotes e Orders; exigem soluções como Revenue Cloud/Billing ou parceiros.",
+    "Leads são gerenciados pelo objeto Lead e seus processos de captura e conversão, não por Quotes e Orders.",
+    "Quotes apresentam preços, produtos e descontos ao cliente a partir da Opportunity, e Orders formalizam o acordo de venda resultante.",
+    "O registro de interações e comunicações é feito com Activities (Tasks, Events, e-mails), não com Quotes e Orders."
+  ] },
+  "PA-S6-16": { "porque": [
+    "Trusted IP Ranges da Network Access no nível da org não bloqueiam o login: fora do range o usuário só precisa verificar a identidade.",
+    "Login IP Ranges no profile negam completamente o login de usuários daquele profile vindos de IPs fora do intervalo definido.",
+    "Login Hours no profile impedem o login fora do horário definido e encerram sessões ativas quando o horário termina.",
+    "Não existe restrição de login hours no nível da organização; horários de login são configurados por profile."
+  ] },
+  "PA-S6-17": { "porque": [
+    "Com Parent Campaign, as campanhas filhas formam uma campaign hierarchy e a campanha pai exibe estatísticas agregadas, como Total Opportunities in Hierarchy e Total Value Opportunities in Hierarchy.",
+    "Um report mostraria os totais fora do registro e exigiria manutenção; a campaign hierarchy já consolida os números na campanha principal.",
+    "Não é possível criar master-detail entre Campaign e ela mesma para roll-up; a relação nativa é o lookup Parent Campaign com campos de hierarquia.",
+    "Trigger exige código e manutenção, desnecessário porque a campaign hierarchy já fornece os totais declarativamente."
+  ] },
+  "PA-S6-18": { "porque": [
+    "O Data Export Service só pode ser agendado semanal ou mensalmente (conforme a edição), não diariamente.",
+    "Não se pede backup por e-mail à Salesforce; o serviço pago de recuperação é último recurso e o backup é responsabilidade do cliente com ferramentas próprias.",
+    "O Data Export pode ser executado manualmente (Export Now), gerando arquivos CSV para download, com intervalo mínimo entre exportações.",
+    "Data Loader exporta dados de objetos em CSV a qualquer momento, inclusive registros excluídos com Export All, servindo como backup."
+  ] },
+  "PA-S6-19": { "porque": [
+    "Criar usuários via profile exige Manage Users, permissão ampla que permite administrar todos os usuários; isso concede mais do que o desejado.",
+    "Não é preciso abrir case com a Salesforce; delegação de administração é configurável pelo próprio admin em Setup.",
+    "Dar permissões de administrador a um profile contraria o requisito de não conceder direitos administrativos completos.",
+    "Delegated Administration permite criar/editar usuários e redefinir senhas para roles específicas e atribuir só profiles e permission sets escolhidos, sem direitos de admin completos."
+  ] },
+  "PA-S6-20": { "porque": [
+    "A gravação de chamadas é recurso nativo do Sales Dialer (com configuração de consentimento), não depende de plugin adicional.",
+    "O Sales Dialer funciona apenas no Lightning Experience; a afirmação de que vale também para o Salesforce Classic está errada.",
+    "Sales Dialer permite fazer e receber chamadas dentro da Salesforce, com notas e registro da chamada como atividade.",
+    "Com click-to-dial, o usuário liga clicando em campos de telefone em registros e list views de contacts, leads e accounts.",
+    "Sales Dialer é um recurso exclusivo do Lightning Experience."
+  ] },
+  "PA-S6-21": { "porque": [
+    "Data Loader é desnecessário para 16 registros e exigiria exportar IDs; excluir a conta já remove os contatos vinculados.",
+    "Excluir a Account remove em cascata os Contacts associados (e outros registros relacionados, como opportunities), resolvendo tudo numa operação.",
+    "Excluir contato por contato é trabalhoso e desnecessário, pois a exclusão da conta já leva os contatos junto.",
+    "Envolver um desenvolvedor com Apex/Developer Console é exagero para uma exclusão que a interface faz com um clique."
+  ] },
+  "PA-S6-22": { "porque": [
+    "Não existe aba Agent Access no registro do agente para adicionar profiles; o acesso é concedido a partir do Permission Set ou profile do usuário final.",
+    "O agent user controla o que o agente acessa ao executar actions, não quem enxerga o agente; e View All é amplo demais e contraria o menor privilégio.",
+    "Para Employee Agents, a visibilidade é concedida em Agent Access no Permission Set (ou profile) dos usuários, movendo o agente para Enabled Agents.",
+    "Não há permissão Connect Agent to Lightning Experience; a visibilidade de Employee Agents vem do Agent Access configurado no permission set ou profile."
+  ] },
+  "PA-S6-23": { "porque": [
+    "Cada membro da Opportunity Team recebe um Team Role (ex.: Sales Manager, Executive Sponsor), que faz parte da definição do time.",
+    "Com o default team definido, o dono adiciona todos os membros à opportunity de uma vez pela ação Add Default Team, em poucos cliques.",
+    "Cada usuário pode configurar seu Default Opportunity Team nas configurações pessoais, com membros, roles e nível de acesso.",
+    "A afirmação é falsa pelo gabarito: o default team pode ser aplicado também pelo app móvel Salesforce."
+  ] },
+  "PA-S6-24": { "porque": [
+    "Nas propriedades do campo no editor de page layout é possível marcar Read-Only, valendo para usuários desse layout.",
+    "Também pelas propriedades do campo no layout é possível marcar Required, obrigando o preenchimento nesse layout.",
+    "As propriedades da related list no layout permitem escolher colunas exibidas e a ordem de classificação.",
+    "Help text é configurado na definição do campo (Fields & Relationships), não no editor de page layout.",
+    "Record Types são criados em Setup no Object Manager; o page layout apenas é atribuído a eles."
+  ] },
+  "PA-S6-25": { "porque": [
+    "Case Age mede o tempo desde a abertura até o fechamento (ou até agora), e não usa o campo custom Case Accepted Time Stamp.",
+    "Um row-level formula no Lightning Report Builder calcula a diferença entre Date/Time Opened e Case Accepted Time Stamp por linha, sem alterar o objeto Case, e pode ser resumido por agente.",
+    "Criar um formula field no Case funcionaria, mas modifica o objeto, contrariando a restrição de usar apenas o Report Builder.",
+    "Bucket columns agrupam valores existentes em categorias; não calculam diferença entre dois campos de data/hora."
+  ] },
+  "PA-S6-26": { "porque": [
+    "Einstein Opportunity Scoring atribui pontuação de probabilidade às oportunidades; não exibe cartões em colunas por estágio.",
+    "Lightning Page Template define a estrutura de páginas no App Builder, não uma visualização de list view em quadro.",
+    "Report Builder gera relatórios e gráficos; não oferece um quadro interativo de cartões arrastáveis por estágio.",
+    "A visualização Kanban da list view de Opportunities mostra cartões agrupados em colunas por Stage e permite arrastá-los entre etapas."
+  ] },
+  "PA-S6-27": { "porque": [
+    "A descrição detalhada do problema com a resolução corresponde a uma Solution/Knowledge Article, não ao Case em si.",
+    "Um projeto de marketing rastreado na Salesforce é representado pelo objeto Campaign.",
+    "O Case representa o feedback, problema ou pergunta de um cliente, que é registrado e trabalhado pela equipe de suporte.",
+    "Negociações de venda são representadas pelo objeto Opportunity."
+  ] },
+  "PA-S6-28": { "porque": [
+    "Cases enviados pelo portal/site do cliente disparam auto-response rules, enviando a resposta automática ao cliente.",
+    "Cases criados por Web-to-Case disparam auto-response rules, que escolhem o template de e-mail conforme critérios.",
+    "Cases criados por Email-to-Case também acionam auto-response rules para confirmar o recebimento ao cliente.",
+    "Não existe envio de case via SMS como origem que dispare auto-response rules no recurso padrão.",
+    "Escalation rules executam reatribuições e notificações internas; não enviam a auto-resposta ao cliente."
+  ] },
+  "PA-S6-29": { "porque": [
+    "Um formula field cross-object na Opportunity com Account.Parent.Name lê o nome da conta pai pelo relacionamento padrão, sempre atualizado e sem automação.",
+    "Um novo lookup para Account exigiria preenchimento manual e duplicaria o campo padrão Parent Account, sem mostrar o nome automaticamente.",
+    "Lookup filter restringe quais registros podem ser selecionados; não exibe automaticamente o nome da conta pai.",
+    "Campo de texto mantido por Flow funcionaria, mas é mais complexo e pode ficar desatualizado quando a conta pai mudar; a fórmula resolve declarativamente."
+  ] },
+  "PA-S6-30": { "porque": [
+    "Não existe Task Scheduler no Case Feed para executar sequências de ações repetitivas.",
+    "Respostas automáticas por e-mail só enviam mensagens; não executam as várias etapas que o agente repete no Case Feed.",
+    "Auto-response rules enviam e-mail automático na criação do case; não ajudam o agente a executar tarefas repetitivas durante o atendimento.",
+    "Macros em layouts feed-based executam uma série de ações (preencher campos, enviar e-mail, atualizar status) com um clique, de forma padronizada."
+  ] },
+  "PA-S6-31": { "porque": [
+    "Uma action Send Email custom no objeto Job Application, adicionada ao layout, permite enviar e-mail ao applicant usando o e-mail do registro relacionado.",
+    "Não existe configuração Email Notifications no objeto custom para enviar e-mails ad hoc a registros relacionados.",
+    "Não há related list Email Tracking para enviar e-mails; e-mails enviados aparecem na timeline de Activity.",
+    "Habilitando Allow Activities no objeto, o componente Activity na Lightning page oferece a ação de e-mail para enviar mensagens relacionadas ao registro."
+  ] },
+  "PA-S6-32": { "porque": [
+    "Não é preciso rejeitar: se o approval process permitir, o approver atual pode editar o registro bloqueado antes de aprovar.",
+    "Na configuração do approval process, a opção Administrators OR the currently assigned approver can edit records permite ao approver editar o registro bloqueado.",
+    "Administradores (Modify All Data/Modify All no objeto) podem editar registros bloqueados por approval process.",
+    "O bloqueio não é absoluto: administradores e, se configurado, o approver atual podem editar o registro."
+  ] },
+  "PA-S6-33": { "porque": [
+    "Lightning on tablet traz a experiência full-width com melhor desempenho no app móvel para iPad e tablets Android.",
+    "A experiência de tablet suporta rotação entre os modos retrato e paisagem.",
+    "Apps de console (Service/Sales Console) não são suportados na experiência Lightning on tablet do app móvel.",
+    "Pelo gabarito, essa não é uma das melhorias do Lightning on tablet; os ganhos destacados são desempenho, rotação e previews no App Builder.",
+    "O Lightning App Builder passa a mostrar previews em tempo de design para o formato tablet."
+  ] },
+  "PA-S6-34": { "porque": [
+    "Não é obrigatório rolar tanto; o console oferece o compact feed para exibir mais informação em menos espaço.",
+    "Filtros de busca em related lists ajudam a localizar registros relacionados, mas não reduzem a rolagem no feed do case.",
+    "Ordenação de related lists não altera a densidade do feed; o problema de rolagem no feed só é resolvido pelo compact feed.",
+    "O compact feed no Service Console exibe o feed do case de forma condensada, mostrando mais informações com menos rolagem."
+  ] },
+  "PA-S6-35": { "porque": [
+    "Modify All Data é uma permissão administrativa ampla e não é exigida para ver itens de navegação de um Launchpad.",
+    "Launchpad mostra tabs e apps, não documentos; acesso ao objeto Documents não determina a visibilidade dos itens.",
+    "O Launchpad respeita a segurança padrão: o usuário só vê o item se tiver visibilidade da tab correspondente pelo profile ou permission set.",
+    "Não existe marcação Public para itens do Launchpad no Lightning App Builder; a visibilidade depende das permissões de tab."
+  ] },
+  "PA-S6-36": { "porque": [
+    "Apex Action exige código e não é necessária para reutilizar um processo declarativo entre flows.",
+    "Assignment apenas define valores de variáveis; não encapsula um processo reutilizável por outros flows.",
+    "Subflow chama outro flow (ex.: o de pedido de reembolso) a partir do flow atual, permitindo que o mesmo processo seja reutilizado por vários flows.",
+    "Loop itera sobre coleções; não serve para modularizar um processo reutilizável."
+  ] },
+  "PA-S6-37": { "porque": [
+    "Não existe related list Tasks para criação no Lightning; tasks são criadas pelo componente Activity na página do registro.",
+    "Na tab Tasks é possível criar novas tasks pelo botão New Task.",
+    "Nas record pages, o componente Activity oferece a ação New Task, já relacionando a task ao registro.",
+    "A página de resultados da Global Search não oferece criação de tasks.",
+    "O menu Global Actions (+) traz a ação New Task disponível em qualquer página."
+  ] },
+  "PA-S6-38": { "porque": [
+    "Anexar o arquivo a um post no Chatter do grupo do time de vendas permite que todos comentem e deem feedback num único lugar.",
+    "Documents é recurso legado para armazenar arquivos (ex.: imagens para templates), sem colaboração ou comentários.",
+    "Salesforce CRM Content em bibliotecas exige configuração e é mais pesado; o feedback rápido é melhor obtido via Chatter.",
+    "E-mail para cada vendedor dispersa o feedback em várias conversas e cópias do arquivo, sem colaboração centralizada."
+  ] },
+  "PA-S6-39": { "porque": [
+    "Org-Wide Defaults controlam acesso a registros de Case; não protegem contra tentativas de manipular o comportamento do modelo.",
+    "O Einstein Trust Layer inclui defesa contra prompt injection e detecção de toxicidade, protegendo contra tentativas de fazer o agente ignorar instruções ou revelar prompts.",
+    "Page layout define a exibição de campos para usuários; não influencia a segurança do modelo de IA contra manipulação.",
+    "Field-level security limita acesso a campos, mas não impede que um cliente tente manipular as instruções do agente."
+  ] },
+  "PA-S6-40": { "porque": [
+    "Chatter External é para usuários externos (clientes) convidados a grupos, não para usuários internos.",
+    "Chatter Plus (também chamada Chatter Only) dá acesso ao Chatter mais alguns objetos padrão e custom, indo além de apenas recursos do Chatter.",
+    "Chatter Only é o mesmo que Chatter Plus e inclui acesso limitado a objetos, não apenas aos recursos do Chatter.",
+    "Chatter Free dá a usuários internos acesso só ao Chatter (perfis, grupos, files, feeds), sem acesso a objetos e dados da Salesforce."
+  ] },
+  "PA-S6-41": { "porque": [
+    "Agentforce é configurado em grande parte declarativamente com topics, instruções e actions padrão ou baseadas em Flow; não exige Apex para cada pedido.",
+    "Agentforce usa o Atlas Reasoning Engine para interpretar linguagem natural e escolher ações; não é um motor de regras if/then como o Flow.",
+    "Agentforce executa actions sobre registros (consultar, criar, atualizar via Flows, Apex, prompts), não apenas gera texto.",
+    "O motor de raciocínio interpreta o pedido, identifica o topic, escolhe e executa a action adequada sem que cada ramificação seja definida previamente."
+  ] },
+  "PA-S6-42": { "porque": [
+    "Uma ferramenta de terceiros não é necessária; o Data Loader nativo suporta o volume e as duplicate rules da org evitam duplicatas.",
+    "O Data Import Wizard tem limite de 50.000 registros por importação, insuficiente para cargas acima de 60.000.",
+    "O Data Loader suporta milhões de registros, e as duplicate rules do Duplicate Management, ativas também em inserções via API, bloqueiam duplicatas na carga.",
+    "Uma classe Batch Apex exige desenvolvimento e não é a forma mais simples para um admin; a combinação Data Loader e Duplicate Management atende declarativamente."
+  ] },
+  "PA-S6-43": { "porque": [
+    "Campos de Account podem ser adicionados a custom report types, diretamente ou via lookup.",
+    "Campos de product schedule são uma limitação conhecida e não podem ser incluídos em custom report types.",
+    "Campos de history não podem ser adicionados ao layout de custom report types; o histórico usa report types próprios de field history.",
+    "Campos de Product podem ser incluídos em custom report types (ex.: via Opportunity Products)."
+  ] },
+  "PA-S6-44": { "porque": [
+    "O dono atual do case pode transferir a propriedade para outro usuário ou queue.",
+    "O support manager, acima do dono na role hierarchy, herda acesso de edição e pode alterar o proprietário do case.",
+    "Um colega com a mesma role não está acima do dono e não tem, por padrão, direito de transferir o case.",
+    "O administrador, com Modify All Data, pode alterar a propriedade de qualquer registro.",
+    "Nem todos os usuários podem transferir cases; isso depende de ser dono, estar acima na hierarquia ou ter permissões administrativas."
+  ] },
+  "PA-S6-45": { "porque": [
+    "A matching rule só define como identificar duplicatas; sem uma duplicate rule ativa que a utilize, nenhuma ação ocorre.",
+    "Matching rules podem combinar vários campos com lógica de correspondência exata ou fuzzy.",
+    "A duplicate rule define a ação (Allow ou Block, com alerta e relatório) quando a matching rule encontra possível duplicata.",
+    "Várias duplicate rules podem estar ativas ao mesmo tempo no mesmo objeto."
+  ] },
+  "PA-S6-46": { "porque": [
+    "Joined reports não podem ser usados como source report de reporting snapshot.",
+    "Reports tabulares podem servir de fonte para reporting snapshots, gravando linhas no objeto de destino a cada execução.",
+    "Reports summary também podem ser fonte, permitindo escolher o nível de agrupamento cujos totais serão gravados.",
+    "Pelo gabarito, reports matrix não são aceitos como fonte de reporting snapshot; apenas tabular e summary."
+  ] },
+  "PA-S6-47": { "porque": [
+    "Uma classe batch roda dentro da Salesforce e não lê arquivos locais do computador; exigiria desenvolvimento e integração adicionais.",
+    "O Data Loader pela interface gráfica exige execução manual, não atendendo à carga automática diária às 18h.",
+    "Ferramentas do AppExchange como Jitterbit permitem agendar cargas recorrentes de arquivos para a Salesforce.",
+    "O Data Loader via linha de comando (Windows) usa arquivos de configuração e mapeamento e pode ser agendado pelo sistema operacional para rodar às 18h."
+  ] },
+  "PA-S6-48": { "porque": [
+    "Com multi-currency, moeda inativa no arquivo não causa falha; o registro recebe a moeda pessoal do usuário que importa.",
+    "Falhar nas validações do sistema, como campo obrigatório ausente ou formato inválido, impede a importação do registro.",
+    "Validation Rules custom valem para importações, então registros que as violem são rejeitados.",
+    "Deixar a moeda em branco não gera erro; aplica-se a moeda pessoal do usuário que executa a importação."
+  ] },
+  "PA-S6-49": { "porque": [
+    "Validation Rule apenas bloquearia o salvamento; não encaminha a quote para aprovação do Sales Director.",
+    "Atribuir a quote ao diretor via flow só muda a propriedade; não cria a aprovação com bloqueio e histórico.",
+    "A aprovação é da quote, cujo desconto pode diferir do da opportunity; o approval process deve estar no objeto Quote.",
+    "Um approval process no objeto Quote com entry criteria Discount maior que 20% envia a quote ao Sales Director e bloqueia o registro durante a aprovação."
+  ] },
+  "PA-S6-50": { "porque": [
+    "O checkbox Flow User é legado e não é a forma correta de conceder execução de flows; a permissão Run Flows é o controle atual.",
+    "A permissão Run Flows, via Permission Set ou profile, concede aos usuários a capacidade de executar screen flows a partir de páginas de registro.",
+    "Não existe permissão FlowSites a reativar; o acesso a flows para usuários internos depende de Run Flows ou acesso específico ao flow.",
+    "Manage Flow permite criar, editar e excluir flows; dar isso a todos viola o menor privilégio e é desnecessário para apenas executar."
+  ] },
+  "PA-S6-51": { "porque": [
+    "Com Email Approval Response habilitado, o approver aprova ou rejeita respondendo ao e-mail com palavras como Approve ou Reject.",
+    "Approvals in Chatter permite enviar solicitações pelo feed para objetos padrão ou custom com feed tracking habilitado.",
+    "Solicitações de aprovação podem ser atribuídas a usuários ou a queues, além de approvers relacionados por campo.",
+    "Registros bloqueados ainda podem ser editados por administradores e, se configurado, pelo approver atual."
+  ] },
+  "PA-S6-52": { "porque": [
+    "Um record-triggered flow com scheduled path de 15 dias após Created Date cria a task declarativamente, e o batch size do scheduled path evita estourar governor limits.",
+    "Apex Trigger exige código e não é declarativo, como pede o requisito.",
+    "Big Deal Alert notifica sobre opportunities de alto valor ou probabilidade; não cria tasks de lembrete agendadas.",
+    "Approval Process trata aprovação de registros, não criação agendada de tasks de follow-up."
+  ] },
+  "PA-S6-53": { "porque": [
+    "Registros excluídos ficam no Recycle Bin por 15 dias, não 30.",
+    "Esvaziar o Recycle Bin pela interface remove os registros antes do fim dos 15 dias.",
+    "Os registros não ficam para sempre: saem após 15 dias, ao esvaziar a lixeira ou ao atingir o limite de tamanho.",
+    "Por padrão, registros excluídos permanecem no Recycle Bin por até 15 dias antes da exclusão definitiva.",
+    "Quando o Recycle Bin atinge o limite de capacidade da org, os registros mais antigos são removidos automaticamente."
+  ] },
+  "PA-S6-54": { "porque": [
+    "External Services registra APIs externas via especificação OpenAPI; não transforma a saída de um Data Graph dentro do flow.",
+    "Separar campos com Assignment seria manual, trabalhoso e frágil para estruturas aninhadas do Data Graph.",
+    "Custom Metadata Types guardam configurações; não fazem o mapeamento dinâmico de dados do Data Graph para componentes de tela.",
+    "O elemento Transform do Flow Builder remodela a saída do Data Graph, mapeando e filtrando campos para coleções ou variáveis usáveis em telas e atualizações."
+  ] },
+  "PA-S6-55": { "porque": [
+    "Apex Trigger exige código e não oferece a estrutura nativa de etapas, aprovadores e bloqueio de registro.",
+    "Schema Builder serve para visualizar e criar objetos e relacionamentos, não para automação de aprovações.",
+    "Um Approval Process com etapas e critérios (até 40% para o Sales Manager, acima de 40% para o CEO) automatiza declarativamente as aprovações com bloqueio e histórico.",
+    "Pelo gabarito, o Flow Builder não é a resposta esperada; o Approval Process é a ferramenta clássica para aprovações por etapas com aprovadores distintos."
+  ], "revisar": "Desde Spring '25 o Flow Builder oferece Approval Orchestration (Flow Approval Processes, autolaunched approval orchestration), também válido para aprovações em várias etapas; a alternativa D pode ser defendida. O Approval Process segue como resposta esperada pelo exame." },
+  "PA-S6-56": { "porque": [
+    "Uma classe Apex Schedulable agendada semanalmente pode iniciar o autolaunched flow via Flow.Interview, executando-o automaticamente.",
+    "Um schedule-triggered flow com frequência semanal pode chamar o autolaunched flow pelo elemento Subflow, solução declarativa.",
+    "A página Scheduled Jobs apenas lista jobs agendados; não permite configurar ou agendar um flow ali.",
+    "Não existe TimeSync Automation Rule na Salesforce para agendar flows."
+  ] },
+  "PA-S6-57": { "porque": [
+    "As instruções da action dizem ao agente o que ela faz e quando usá-la; revisá-las garante que o reasoning engine invoque a action corretamente.",
+    "Configurações de idioma pertencem ao agente como um todo, não são componente central de uma custom agent action.",
+    "Classification Descriptions pertencem ao topic, ajudando o agente a classificar pedidos; não são o núcleo da configuração da action.",
+    "Variáveis de contexto fornecem dados de sessão ao agente, mas não são o componente que define o comportamento e o uso da action."
+  ] },
+  "PA-S6-58": { "porque": [
+    "O componente de report chart exige um relatório summary ou matrix como fonte, pois o gráfico depende de agrupamentos.",
+    "O que vai para o page layout é o report chart no layout do objeto, não um relatório no layout do Service Console.",
+    "O relatório de origem precisa ter um gráfico configurado para que o componente possa exibi-lo.",
+    "O report chart é adicionado ao page layout do objeto em que deve aparecer, exibido no console via componente.",
+    "Joined reports não são suportados em apps de console; a fonte deve ser summary ou matrix."
+  ] },
+  "PA-S6-59": { "porque": [
+    "Não existe aba Users no Omni-Channel Supervisor; o acompanhamento de reps é feito na aba Service Reps.",
+    "In Progress Work mostra itens de trabalho em andamento, não o status de presença dos reps com filtros persistentes.",
+    "Não existe aba Work genérica no Omni-Channel Supervisor; os trabalhos aparecem em In Progress Work e nos backlogs.",
+    "A aba Service Reps mostra status de presença (online, offline, busy), trabalho aceito recentemente, e permite filtros por status que permanecem salvos entre logins."
+  ] },
+  "PA-S6-60": { "porque": [
+    "Campos custom do objeto Case também podem ser incluídos no formulário Web-to-Case.",
+    "Na configuração do Web-to-Case é possível escolher um default response template enviado quando nenhuma auto-response rule se aplica.",
+    "O limite diário de cases via Web-to-Case é fixo da Salesforce; não é um valor que o admin precise definir.",
+    "A Salesforce gera o código HTML do formulário, que pode ser publicado em um ou vários sites.",
+    "Cases sem assignment rule correspondente vão para o Default Case Owner definido em Support Settings, por isso ele deve estar configurado."
+  ] }
+}
