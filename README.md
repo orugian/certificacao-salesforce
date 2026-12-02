@@ -14,7 +14,14 @@ A estrutura e o motor vêm do projeto [simulados-aws-cloud-practitioner](https:/
 
 | Certificação | Abrir | Status |
 | --- | --- | --- |
+| Salesforce Certified Agentforce Specialist (AI-201) | [`agentforce-specialist.html`](agentforce-specialist.html) | 2 simulados · 130 questões |
 | Salesforce Certified Platform Administrator | [▶ Simulado online](https://orugian.github.io/certificacao-salesforce/platform-administrator.html) · [`platform-administrator.html`](platform-administrator.html) | 6 simulados · 360 questões |
+
+## Agentforce Specialist (AI-201)
+
+Cada simulado tem 60 questões pontuadas e cinco experimentais, em 105 minutos. O corte de 72% equivale a 44 acertos de 60. O banco usa enunciados de escolha única em inglês e gabaritos comentados em português. [Guia oficial Spring ’26](https://help.salesforce.com/s/articleView?id=005298924&language=en_US&type=1)
+
+Os dois simulados fixos têm conjuntos próprios. A prova aleatória sorteia questões dos mesmos seis domínios com as cotas oficiais. A interface oferece estudo por tópico, caderno de erros e atividades práticas. Consulte o [guia de preparação do AI‑201](agentforce-specialist/docs/01-escopo-oficial.md).
 
 ## Platform Administrator
 
@@ -49,9 +56,15 @@ A estrutura e o motor vêm do projeto [simulados-aws-cloud-practitioner](https:/
 
 ```
 index.html                         hub das certificações
+agentforce-specialist.html         simulador AI-201
 platform-administrator.html        simulador (fica na raiz para abrir por file:// em qualquer navegador)
 assets/app.js                      motor (genérico, lê window.EXAME)
 assets/app.css, assets/fonts.css   visual e fontes auto-hospedadas
+agentforce-specialist/
+  exame.js                         escopo, domínios, referências e práticas do AI-201
+  banco/questoes.js                banco autoral editável e questões experimentais
+  banco/simulados.js               composição dos simulados fixos
+  docs/01-escopo-oficial.md        guia de preparação e diferenças entre as fontes
 platform-administrator/
   exame.js                         formato, domínios, pesos, cotas, tópicos, pontos-chave e pegadinhas
   banco/fonte/*.json               banco original extraído do HTML (fonte editável)

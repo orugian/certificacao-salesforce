@@ -31,6 +31,12 @@
       <h1>Certificações Salesforce</h1>
       <p class="lead">Simulados no formato oficial de cada prova, com modo estudo, caderno de erros e guia dos domínios. O progresso fica salvo neste navegador.</p>
       <div class="hub-lista" id="lista">
+        <a class="hub-item" href="agentforce-specialist.html" data-cert="agentforce-specialist" data-chave="sf-agentforce-specialist.v1">
+          <span class="sigla">AI-201</span>
+          <span class="nome">Agentforce Specialist</span>
+          <span class="lado" data-progresso>Disponível</span>
+          <span class="sub">65 questões · 105 min · corte 72% · 6 domínios · 2 simulados + prova aleatória</span>
+        </a>
         <a class="hub-item" href="platform-administrator.html" data-cert="platform-administrator" data-chave="sf-platform-admin.v1">
           <span class="sigla">ADM</span>
           <span class="nome">Platform Administrator</span>
@@ -56,7 +62,7 @@
       try { s = JSON.parse(localStorage.getItem(el.dataset.chave)); } catch (e) { /* sem progresso */ }
       const provas = s && Array.isArray(s.historico) ? s.historico.filter(h => h.modo === 'prova' && h.total) : [];
       if (!provas.length) return;
-      const melhor = Math.max(...provas.map(h => Math.round(100 * h.acertos / h.total)));
+      const melhor = Math.max(...provas.map(h => 100 * h.acertos / h.total)).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
       el.querySelector('[data-progresso]').innerHTML = '<span class="num">' + melhor + '%</span><span class="sub">melhor prova · ' + provas.length + ' tentativa' + (provas.length > 1 ? 's' : '') + '</span>';
     });
   </script>

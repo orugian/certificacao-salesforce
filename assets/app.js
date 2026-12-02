@@ -15,7 +15,7 @@
     if (b) b.onclick = () => { try { localStorage.removeItem(window.EXAME.chaveStorage); } catch (x) { /* sem storage */ } location.hash = ''; location.reload(); };
   }
   window.addEventListener('error', ev => falha('Algo deu errado ao abrir o simulador', (ev.message || 'Erro desconhecido') + (ev.filename ? ` (${ev.filename.split('/').pop()}:${ev.lineno})` : ''), !!window.EXAME));
-  const faltando = [['EXAME', 'platform-administrator/exame.js'], ['BANCO', 'banco/questoes.js'], ['SIMULADOS', 'banco/simulados.js']].filter(([g]) => !window[g]).map(([, a]) => a);
+  const faltando = [['EXAME', 'exame.js'], ['BANCO', 'banco/questoes.js'], ['SIMULADOS', 'banco/simulados.js']].filter(([g]) => !window[g]).map(([, a]) => a);
   if (faltando.length) {
     falha('Arquivos do simulador não carregaram', `Não foi possível ler: ${faltando.join(', ')}. Abra o arquivo da certificação a partir da pasta do projeto (index.html na raiz), sem mover arquivos.`, false);
     return;
@@ -34,9 +34,11 @@
   const COTA = Object.fromEntries(EX.dominios.map(d => [d.id, d.cota]));
   const TASK = Object.fromEntries(EX.dominios.flatMap(d => d.tasks.map(t => [t.codigo, t.nome])));
   const NQ = EX.questoes;
+  const EXPERIMENTAIS = EX.experimentaisPorProva || 0;
   const CORTE = EX.corte;
   const META_TREINO = EX.metaTreino;
-  const aprovado = h => pct(h.acertos, h.total) >= CORTE;
+  const atinge = (a, t, corte = CORTE) => t > 0 && 100 * a >= corte * t;
+  const aprovado = h => atinge(h.acertos, h.total);
   const DURACAO = EX.duracaoMin * 60 * 1000;
   const KEY = EX.chaveStorage;
   const TITULO_APP = `Simulados ${EX.nome}`;
@@ -69,7 +71,8 @@
   // ---------------- Utilidades ----------------
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const pct = (a, t) => (t ? Math.round((100 * a) / t) : 0);
+  const pct = (a, t) => t ? 100 * a / t : 0;
+  const percentual = (a, t) => pct(a, t).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
   const relogio = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : String(m).padStart(2, '0')) + ':' + String(x).padStart(2, '0'); };
   const minutos = ms => Math.max(1, Math.round(ms / 60000)) + ' min';
   const dataCurta = t => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '');
@@ -82,7 +85,7 @@
 
   // ---------------- Estado persistente ----------------
   let S = carregar();
-  function vazio() { return { v: 1, sessoes: {}, historico: [], caderno: {} }; }
+  function vazio() { return { v: 1, certificacao: EX.codigo, sessoes: {}, historico: [], caderno: {} }; }
   function carregar() {
     try {
       const s = JSON.parse(localStorage.getItem(KEY));
@@ -114,8 +117,12 @@
   function sortearProva() {
     const ids = [];
     for (const d of DOMS) {
-      const pool = shuffle(BANCO.filter(q => q.dominio === d)).sort((a, b) => vistas(a.id) - vistas(b.id));
+      const pool = shuffle(BANCO.filter(q => q.dominio === d && !q.experimental)).sort((a, b) => vistas(a.id) - vistas(b.id));
       ids.push(...pool.slice(0, COTA[d]).map(q => q.id));
+    }
+    if (EXPERIMENTAIS) {
+      const pool = shuffle(BANCO.filter(q => q.experimental));
+      ids.push(...pool.slice(0, EXPERIMENTAIS).map(q => q.id));
     }
     return ids;
   }
@@ -126,11 +133,13 @@
   const erradasAgora = () => Object.keys(S.caderno).filter(id => QB[id] && S.caderno[id].u === -1);
 
   function encerrar(s, porTempo, navegar = true) {
+    if (S.sessoes[s.sid] !== s) return null;
     const ids = s.modo === 'prova' ? s.ids : s.ids.filter(id => s.trav[id]);
     if (!ids.length) { delete S.sessoes[s.sid]; salvar(); if (navegar) ir('#/'); return null; }
+    const pontuadas = s.modo === 'prova' ? ids.filter(id => !QB[id].experimental) : ids;
     const porDom = Object.fromEntries(DOMS.map(d => [d, [0, 0]])), porTask = {};
     let ac = 0;
-    for (const id of ids) {
+    for (const id of pontuadas) {
       const q = QB[id], ok = acertou(q, s.resp[id]);
       if (ok) ac++;
       porDom[q.dominio][1]++; if (ok) porDom[q.dominio][0]++;
@@ -141,7 +150,7 @@
     const h = {
       id: s.sid + '-' + fim, sid: s.sid, nome: s.nome, modo: s.modo, tipo: s.tipo, fim,
       dur: s.modo === 'prova' ? Math.min(DURACAO, fim - s.inicio) : s.gasto,
-      total: ids.length, acertos: ac, porDom, porTask, ids, resp: s.resp, marc: s.marc, ordem: s.ordem, porTempo: !!porTempo,
+      total: pontuadas.length, acertos: ac, porDom, porTask, ids, resp: s.resp, marc: s.marc, ordem: s.ordem, porTempo: !!porTempo,
       corte: CORTE,
       riscadas: s.riscadas || {},
     };
@@ -211,7 +220,7 @@
       if (ativo) {
         const resp = ativo.ids.filter(id => completa(QB[id], ativo.resp[id])).length;
         estado = `<span class="estado andamento">Em andamento · ${resp}/${ativo.ids.length} · ${relogio(ativo.deadline - Date.now()).replace(/:\d\d$/, '')} min restantes</span>`;
-      } else if (ult) estado = `<span class="estado">Última: <b class="num" style="color:${aprovado(ult) ? 'var(--azul)' : 'var(--erro)'}">${pct(ult.acertos, ult.total)}%</b> · ${aprovado(ult) ? 'acima' : 'abaixo'} do corte · ${dataCurta(ult.fim)}${hs.length > 1 ? ` · ${hs.length} tentativas` : ''}</span>`;
+      } else if (ult) estado = `<span class="estado">Última: <b class="num" style="color:${aprovado(ult) ? 'var(--azul)' : 'var(--erro)'}">${percentual(ult.acertos, ult.total)}%</b> · ${aprovado(ult) ? 'atingiu o corte' : 'abaixo do corte'} · ${dataCurta(ult.fim)}${hs.length > 1 ? ` · ${hs.length} tentativas` : ''}</span>`;
       else estado = `<span class="estado">Não iniciado</span>`;
       const acoes = ativo
         ? `<button class="btn" data-acao="continuar" data-sid="${sid}" data-k="c-${sid}">${ic('play')}Continuar</button>
@@ -223,8 +232,8 @@
     const histDe = sid => S.historico.filter(h => h.sid === sid);
     const linhas = SIMS.map(s => linhaSim(s.id, s.nome, s.nivel === 'avancado'
       ? `<span class="chip">Avançado</span> · ${s.questoes.length} questões inéditas · ${EX.duracaoMin} min`
-      : `${s.questoes.length} questões fixas · ${COTAS_TXT} por domínio`, S.sessoes[s.id], histDe(s.id))).join('') +
-      linhaSim('AL', 'Prova aleatória', `${NQ} questões sorteadas nas cotas oficiais, priorizando as que você viu menos`, S.sessoes.AL, histDe('AL'));
+      : `${s.questoes.length} questões fixas · ${EXPERIMENTAIS ? NQ + ' pontuadas' : COTAS_TXT + ' por domínio'}`, S.sessoes[s.id], histDe(s.id))).join('') +
+      linhaSim('AL', 'Prova aleatória', `${NQ + EXPERIMENTAIS} questões sorteadas. Entre as pontuadas, prioriza as que você viu menos.`, S.sessoes.AL, histDe('AL'));
 
     // Domínios do exame: pesos, cobertura do banco e pontos-chave
     const domCards = EX.dominios.map(d => {
@@ -259,15 +268,15 @@
       const total = BANCO.filter(q => q.dominio === d).length;
       const p = pct(v - e, v);
       return `<div class="dom"><span class="nm">D${d} · ${DOM[d]}</span>
-        <span class="pct${v ? '' : ' vazio'}">${v ? p + '<small>%</small>' : '—'}</span>
-        <div class="barra${v && p < CORTE ? ' baixo' : ''}" aria-hidden="true"><i style="width:${p}%"></i><span class="alvo" style="left:${CORTE}%"></span></div>
+        <span class="pct${v ? '' : ' vazio'}">${v ? percentual(v - e, v) + '<small>%</small>' : '—'}</span>
+        <div class="barra${v && !atinge(v - e, v) ? ' baixo' : ''}" aria-hidden="true"><i style="width:${p}%"></i><span class="alvo" style="left:${CORTE}%"></span></div>
         <span class="meta">${v ? `${v - e} acertos em ${v} respostas · ` : ''}${n} de ${total} questões vistas · peso ${PESO[d]}%</span></div>`;
     }).join('');
 
     const hist = S.historico.length ? `<table class="tabela"><thead><tr><th>Data</th><th>Tentativa</th><th>Nota</th><th></th></tr></thead><tbody>${S.historico.map(h =>
       `<tr><td><span class="estado">${dataHora(h.fim)}</span></td><td><span class="nome" style="font-size:18px">${esc(h.nome)}</span><span class="sub">Modo ${h.modo} · ${h.acertos}/${h.total} corretas · ${minutos(h.dur)}${h.porTempo ? ' · encerrado por tempo' : ''}</span></td>
-       <td><span class="num" style="color:${aprovado(h) ? 'var(--azul)' : 'var(--erro)'}">${pct(h.acertos, h.total)}%</span>${h.modo === 'prova'
-         ? `<span class="sub">${aprovado(h) ? ic('check') + 'Acima' : ic('x') + 'Abaixo'} do corte de ${CORTE}%</span>` : ''}</td>
+       <td><span class="num" style="color:${aprovado(h) ? 'var(--azul)' : 'var(--erro)'}">${percentual(h.acertos, h.total)}%</span>${h.modo === 'prova'
+         ? `<span class="sub">${aprovado(h) ? ic('check') + 'Atingiu o corte' : ic('x') + 'Abaixo do corte'} de ${CORTE}%</span>` : ''}</td>
        <td class="acoes-td"><div class="acoes"><a class="btn ghost" href="#/resultado/${encodeURIComponent(h.id)}" data-k="h-${esc(h.id)}">Ver</a></div></td></tr>`).join('')}</tbody></table>`
       : `<p class="vazio-txt">Nenhuma tentativa concluída ainda. Os resultados aparecem aqui ao enviar uma prova ou encerrar um estudo.</p>`;
 
@@ -277,20 +286,22 @@
       <a class="trilha" href="index.html" data-k="trilha">${ic('left')}Certificações Salesforce</a>
       <div class="topo-inicio">
         <div><h1>${esc(EX.nome)}</h1>
-        <p class="lead">Provas no formato da ${esc(EX.nomeCompleto)}: ${NQ} questões pontuadas, ${EX.duracaoMin} minutos, escolha única e resposta múltipla, com os pesos dos ${DOMS.length} domínios do guia oficial. Aprovação com ${CORTE}% de acertos. As questões estão em inglês, como na prova; a interface e os guias de estudo, em português.</p></div>
+        <p class="lead">Prepare-se para a ${esc(EX.nomeCompleto)} com ${NQ} questões pontuadas, ${EX.duracaoMin} minutos e os pesos dos ${DOMS.length} domínios do guia oficial. Aprovação com ${CORTE}% de acertos. ${EX.somenteEscolhaUnica ? 'As questões são de escolha única.' : 'Há questões de escolha única e de múltipla seleção.'} Enunciados em inglês, interface e guia de estudo em português.</p></div>
       </div>
-      <div class="formato"><span class="chip cheio">${NQ} questões</span><span class="chip">${EX.duracaoMin} minutos</span><span class="chip">Corte ${CORTE}%</span><span class="chip">${BANCO.length} questões no banco</span><span class="chip">${esc(EX.guia)}</span></div>
+      <div class="formato"><span class="chip cheio">${NQ + EXPERIMENTAIS} questões</span><span class="chip">${EX.duracaoMin} minutos</span><span class="chip">Corte ${CORTE}%</span><span class="chip">${BANCO.length} questões no banco</span><span class="chip">${esc(EX.guia)}</span></div>
       ${encerradasPorTempo.length ? `<div class="alerta-box" role="status">O tempo acabou com a página fechada e a prova foi enviada automaticamente: ${encerradasPorTempo.map(esc).join(', ')}. O resultado está no histórico.</div>` : ''}
 
       <section class="sec" id="simulados" aria-labelledby="t-sim"><h2 id="t-sim">Simulados</h2>
         <table class="tabela"><thead><tr><th>Prova</th><th>Situação</th><th></th></tr></thead><tbody>${linhas}</tbody></table>
-        <p class="nota">Os simulados fixos não repetem questões entre si e seguem as cotas por domínio (${COTAS_TXT}). No modo prova não há correção até o envio, e o relógio continua contando mesmo com a página fechada. A prova real soma até ${EX.naoPontuadas} questões não pontuadas e não identificadas; aqui todas as ${NQ} contam.</p>
+        <p class="nota">Os simulados fixos têm questões distintas e seguem as cotas por domínio (${COTAS_TXT}). A correção aparece após o envio. O relógio continua contando mesmo com a página fechada. ${EXPERIMENTAIS ? `Cada simulado inclui ${EXPERIMENTAIS} questões experimentais, identificadas no gabarito após a prova.` : `A prova real inclui até ${EX.naoPontuadas} questões experimentais. Neste simulado, todas as ${NQ} questões contam para a nota.`}</p>
       </section>
 
       <section class="sec" id="dominios" aria-labelledby="t-dmn"><h2 id="t-dmn">Domínios do exame</h2>
         <div class="peso-barra" role="img" aria-label="Peso de cada domínio na prova">${EX.dominios.map(d => `<span style="flex:${d.peso}" title="D${d.id} · ${esc(d.nome)} · ${d.peso}%"><b>D${d.id}</b>${d.peso}%</span>`).join('')}</div>
         <div class="dom-cards">${domCards}</div>
         ${pegadinhas ? `<h3 class="sub-h">Pegadinhas mais frequentes</h3><ol class="pegadinhas">${pegadinhas}</ol>` : ''}
+        ${EX.praticas?.length ? `<h3 class="sub-h">Prática guiada</h3><ol class="dc-pontos">${EX.praticas.map(([nome, atividade, url]) => `<li><b>${esc(nome)}.</b> ${esc(atividade)} <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir documentação</a></li>`).join('')}</ol>` : ''}
+        ${EX.recursos?.length ? `<h3 class="sub-h">Recursos de estudo</h3><ul class="dc-pontos">${EX.recursos.map(({ nome, url }) => `<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(nome)}</a></li>`).join('')}</ul>` : ''}
       </section>
 
       <section class="sec" id="estudo" aria-labelledby="t-est"><h2 id="t-est">Modo estudo</h2>
@@ -415,9 +426,10 @@
     try { host = q.ref ? new URL(q.ref).hostname : ''; } catch (e) { /* ref inválida: ignora */ }
     const referencia = q.ref && /^https:/i.test(q.ref) && (EX.refHosts || []).some(h => host === h || host.endsWith('.' + h))
       ? `<p class="nota"><a href="${esc(q.ref)}" target="_blank" rel="noopener noreferrer">Consultar documentação oficial</a></p>` : '';
+    const langExplicacao = EX.idiomaExplicacoes || q.lang;
     return `<div class="feedback" role="status">
       <span class="res ${branco ? 'nada' : ok ? 'ok' : 'err'}">${branco ? 'Em branco' : ok ? ic('check') + 'Acertou' : ic('x') + 'Errou'}</span>
-      <div><h3>Explicação</h3><div class="exp-txt"${q.lang ? ` lang="${q.lang}"` : ''}>${rico(q.explicacao)}</div>${referencia}
+      <div><h3>Explicação</h3><div class="exp-txt"${langExplicacao ? ` lang="${langExplicacao}"` : ''}>${rico(q.explicacao)}</div>${referencia}
       <div class="meta-q"><span class="chip">D${q.dominio} · ${esc(DOM[q.dominio])}</span>${q.task ? `<span class="chip">${q.task} · ${esc(TASK[q.task] || '')}</span>` : ''}${(q.servicos || []).map(x => `<span class="chip mono">${esc(x)}</span>`).join('')}</div></div></div>`;
   }
 
@@ -462,7 +474,7 @@
     const lista = arr => arr.length ? `<div class="lista-ir">${arr.map(i => `<button data-ir="${i}" data-k="li-${i}">${i + 1}</button>`).join('')}</div>` : `<p class="vazio-txt" style="padding:8px 0">Nenhuma.</p>`;
     const mainH = `<div class="wrap">
       <h1>Revisão</h1>
-      <p class="lead">Confira antes de enviar. Questões em branco contam como erro e não há penalidade por chute, então vale responder todas.</p>
+      <p class="lead">Confira antes de enviar. Questões pontuadas em branco contam como erro e não há penalidade por chute, então vale responder todas.</p>
       <div class="resumo-rev">
         <div><b>${s.ids.length - brancos.length}</b><span>Respondidas</span></div>
         <div><b class="${brancos.length ? 'alerta' : ''}">${brancos.length}</b><span>Em branco ou incompletas</span></div>
@@ -481,22 +493,25 @@
 
   // ---------- Resultado ----------
   function telaResultado(h) {
-    const p = pct(h.acertos, h.total), ok = p >= CORTE, prova = h.modo === 'prova';
-    const folga = p >= META_TREINO;
-    const brancos = h.ids.filter(id => !h.resp[id] || !h.resp[id].length).length;
+    const p = pct(h.acertos, h.total), pTexto = percentual(h.acertos, h.total), ok = aprovado(h), prova = h.modo === 'prova';
+    const folga = atinge(h.acertos, h.total, META_TREINO);
+    const experimentais = prova ? h.ids.filter(id => QB[id].experimental).length : 0;
+    const emBranco = id => !h.resp[id]?.length;
+    const brancos = h.ids.filter(emBranco).length;
+    const brancosPontuados = h.ids.filter(id => emBranco(id) && !QB[id].experimental).length;
     const erros = h.ids.filter(id => !acertou(QB[id], h.resp[id]));
     const precisaPara = Math.ceil(CORTE * h.total / 100);
     const domRows = DOMS.filter(d => h.porDom[d] && h.porDom[d][1]).map(d => {
-      const [a, t] = h.porDom[d], pp = pct(a, t), bom = pp >= CORTE;
+      const [a, t] = h.porDom[d], pp = pct(a, t), bom = atinge(a, t);
       return `<tr><td><span class="dnome">D${d} · ${DOM[d]}</span><span class="sub">${DOM_EN[d]} · peso ${PESO[d]}%</span></td>
-        <td><span class="num">${a}/${t}</span></td><td><span class="num" style="color:${bom ? 'var(--azul)' : 'var(--erro)'}">${pp}%</span></td>
+        <td><span class="num">${a}/${t}</span></td><td><span class="num" style="color:${bom ? 'var(--azul)' : 'var(--erro)'}">${percentual(a, t)}%</span></td>
         <td class="barra-td"><div class="barra${bom ? '' : ' baixo'}" aria-hidden="true"><i style="width:${pp}%"></i><span class="alvo" style="left:${CORTE}%"></span></div></td>
         <td><span class="st ${bom ? 'ok' : 'baixo'}">${bom ? 'Atende' : 'Precisa melhorar'}</span></td></tr>`;
     }).join('');
     const tasks = Object.keys(h.porTask).sort((a, b) => parseFloat(a) - parseFloat(b)).map(t => {
-      const [a, n] = h.porTask[t], pp = pct(a, n);
-      return `<div class="task"><div class="tl"><span>${t} · ${esc(TASK[t] || '')}</span><b class="${pp < CORTE ? 'baixo' : ''}">${a}/${n}</b></div>
-        <div class="barra${pp < CORTE ? ' baixo' : ''}" aria-hidden="true"><i style="width:${pp}%"></i></div></div>`;
+      const [a, n] = h.porTask[t], bom = atinge(a, n);
+      return `<div class="task"><div class="tl"><span>${t} · ${esc(TASK[t] || '')}</span><b class="${bom ? '' : 'baixo'}">${a}/${n}</b></div>
+        <div class="barra${bom ? '' : ' baixo'}" aria-hidden="true"><i style="width:${pct(a, n)}%"></i></div></div>`;
     }).join('');
     const cont = {
       todas: h.ids.length, incorretas: erros.length - brancos, branco: brancos,
@@ -512,7 +527,7 @@
     const itens = h.ids.map((id, i) => ({ id, i })).filter(x => passa(x.id)).map(({ id, i }) => {
       const q = QB[id], r = h.resp[id], br = !r || !r.length, acc = acertou(q, r);
       const st = br ? `<span class="chip navy">Em branco</span>` : acc ? `<span class="chip cheio">${ic('check')}Certa</span>` : `<span class="chip erro">${ic('x')}Errada</span>`;
-      return `<details data-gab="${id}" data-i="${i}"><summary data-k="gs-${i}"><span class="gn">${String(i + 1).padStart(2, '0')}</span>${st}<span class="gt"${q.lang ? ` lang="${q.lang}"` : ''}>${esc(q.enunciado)}</span><span class="chip">D${q.dominio} · ${q.task}</span></summary><div class="corpo"></div></details>`;
+      return `<details data-gab="${id}" data-i="${i}"><summary data-k="gs-${i}"><span class="gn">${String(i + 1).padStart(2, '0')}</span>${st}<span class="gt"${q.lang ? ` lang="${q.lang}"` : ''}>${esc(q.enunciado)}</span><span class="chip">${prova && q.experimental ? 'Experimental · ' : ''}D${q.dominio} · ${q.task}</span></summary><div class="corpo"></div></details>`;
     }).join('') || `<p class="vazio-txt">Nenhuma questão neste filtro.</p>`;
 
     const railH = `${marcaHTML}
@@ -523,24 +538,24 @@
       <p class="lead">Modo ${h.modo} · concluído em ${dataHora(h.fim)} · ${minutos(h.dur)}${h.porTempo ? ' · enviado automaticamente quando o tempo acabou' : ''}</p>
       <div class="res-topo">
         <div class="score-bloco">
-          <div class="pct-grande score-grande"><span aria-hidden="true">${p}<small>%</small></span><span class="sr">${p} por cento de acertos</span></div>
+          <div class="pct-grande score-grande"><span aria-hidden="true">${pTexto}<small>%</small></span><span class="sr">${pTexto} por cento de acertos</span></div>
           <span class="score-legenda">Acertos · corte ${CORTE}%</span>
         </div>
         <div class="veredito">
-          <span class="linha ${ok ? 'ok' : 'baixo'}">${ok ? ic('check') + 'Acima do corte de aprovação' : ic('x') + 'Abaixo do corte de aprovação'}</span>
-          <div class="dados"><span><b>${h.acertos}</b> de ${h.total} corretas</span>${prova ? `<span><b>${brancos}</b> em branco</span>` : ''}<span>Corte <b>${CORTE}%</b> (${precisaPara} de ${h.total})</span><span>Meta de treino <b>${META_TREINO}%</b> ${folga ? 'atingida' : 'não atingida'}</span></div>
+          <span class="linha ${ok ? 'ok' : 'baixo'}">${ok ? ic('check') + 'Atingiu o corte de aprovação' : ic('x') + 'Abaixo do corte de aprovação'}</span>
+          <div class="dados"><span><b>${h.acertos}</b> de ${h.total} corretas</span>${prova ? `<span><b>${brancosPontuados}</b> ${experimentais ? 'pontuadas ' : ''}em branco</span>` : ''}<span>Corte <b>${CORTE}%</b> (${precisaPara} de ${h.total})</span><span>Meta de treino <b>${META_TREINO}%</b> ${folga ? 'atingida' : 'não atingida'}</span></div>
         </div>
       </div>
       <div class="score-resumo">
-        <div class="score-trilho" role="img" aria-label="${p}% de acertos; corte de aprovação ${CORTE}%, meta de treino ${META_TREINO}%">
+        <div class="score-trilho" role="img" aria-label="${pTexto}% de acertos; corte de aprovação ${CORTE}%, meta de treino ${META_TREINO}%">
           <span class="score-preenchimento${ok ? '' : ' baixo'}" style="width:${p}%"></span>
           <span class="score-corte" style="left:${CORTE}%"></span>
           <span class="score-corte meta" style="left:${META_TREINO}%"></span>
         </div>
         <div class="score-marcas" aria-hidden="true"><span>0%</span><span>Corte ${CORTE}% · Meta ${META_TREINO}%</span><span>100%</span></div>
         <p class="nota">${prova
-          ? `A Salesforce informa só aprovado ou reprovado e o percentual por domínio. A prova real tem ${NQ} questões pontuadas e até ${EX.naoPontuadas} não pontuadas sem identificação; aqui todas contam. Em branco conta como erro e resposta múltipla só pontua com o conjunto exato.`
-          : `No modo estudo o resultado considera só as questões respondidas.`}</p>
+          ? `${experimentais ? `As ${experimentais} questões experimentais aparecem no gabarito. A nota e o desempenho por domínio e tópico são calculados sobre as ${h.total} questões pontuadas.` : 'A nota considera todas as questões da prova.'} Questões pontuadas deixadas em branco contam como erro.${EX.somenteEscolhaUnica ? '' : ' A múltipla seleção só pontua com o conjunto exato.'}`
+          : 'No modo estudo o resultado considera só as questões respondidas.'}</p>
       </div>
       <section class="sec" id="r-dom" aria-labelledby="t-rd"><h2 id="t-rd">Desempenho por domínio</h2>
         <table class="tabela tab-dom"><thead><tr><th>Domínio</th><th>Acertos</th><th>%</th><th style="width:24%"></th><th>Situação</th></tr></thead><tbody>${domRows}</tbody></table>
@@ -689,7 +704,7 @@
       case 'voltar-q': if (s) ir('#/q/' + s.sid); break;
       case 'enviar': if (s) {
         const br = s.ids.filter(id => !completa(QB[id], s.resp[id])).length;
-        if (await confirmar({ titulo: 'Enviar a prova?', texto: br ? `Ainda há <b>${br}</b> questões em branco ou incompletas, que contam como erro.` : 'Todas as questões foram respondidas.', ok: 'Enviar prova' })) encerrar(s, false);
+        if (await confirmar({ titulo: 'Enviar a prova?', texto: br ? `Ainda há <b>${br}</b> questões em branco ou incompletas. Entre as pontuadas, essas respostas contam como erro.` : 'Todas as questões foram respondidas.', ok: 'Enviar prova' })) encerrar(s, false);
       } break;
       case 'sair': ui.folhaAberta = false; ir('#/'); break;
       case 'folha': ui.folhaAberta = !ui.folhaAberta; render(); break;
@@ -714,6 +729,7 @@
       try {
         const d = JSON.parse(await e.target.files[0].text());
         if (!d || d.v !== 1 || !d.caderno || !Array.isArray(d.historico)) throw new Error();
+        if ((d.certificacao || 'platform-administrator') !== EX.codigo) throw new Error();
         if (await confirmar({ titulo: 'Importar progresso?', texto: `O arquivo tem ${d.historico.length} tentativas. O progresso atual deste navegador será substituído.`, ok: 'Importar', perigo: true })) {
           S = Object.assign(vazio(), d); salvar(); render(); toast('Progresso importado.');
         }
