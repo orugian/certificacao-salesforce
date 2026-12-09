@@ -2,6 +2,8 @@
 window.SIMULADOS = [
   { id: 'S1', nome: 'Simulado 1' },
   { id: 'S2', nome: 'Simulado 2' },
+  { id: 'S3', nome: 'Simulado 3' },
+  { id: 'S4', nome: 'Simulado 4' },
   { id: 'P1', nome: 'Simulado do HTML 1' },
   { id: 'P2', nome: 'Simulado do HTML 2' },
   { id: 'A1', nome: 'Simulado avançado 1', nivel: 'avancado' },
