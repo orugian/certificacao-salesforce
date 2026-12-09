@@ -14,14 +14,14 @@ A estrutura e o motor vêm do projeto [simulados-aws-cloud-practitioner](https:/
 
 | Certificação | Abrir | Status |
 | --- | --- | --- |
-| Salesforce Certified Agentforce Specialist (AI-201) | [`agentforce-specialist.html`](agentforce-specialist.html) | 2 simulados · 130 questões |
+| Salesforce Certified Agentforce Specialist (AI-201) | [`agentforce-specialist.html`](agentforce-specialist.html) | 6 simulados · 391 questões |
 | Salesforce Certified Platform Administrator | [▶ Simulado online](https://orugian.github.io/certificacao-salesforce/platform-administrator.html) · [`platform-administrator.html`](platform-administrator.html) | 6 simulados · 360 questões |
 
 ## Agentforce Specialist (AI-201)
 
-Cada simulado tem 60 questões pontuadas e cinco experimentais, em 105 minutos. O corte de 72% equivale a 44 acertos de 60. O banco usa enunciados de escolha única em inglês e gabaritos comentados em português. [Guia oficial Spring ’26](https://help.salesforce.com/s/articleView?id=005298924&language=en_US&type=1)
+Cada simulado tem 60 questões pontuadas e cinco experimentais, em 105 minutos. O corte de 72% equivale a 44 acertos de 60. As questões são de escolha única, com enunciados em inglês. O gabarito comentado está em português nas provas autorais e em inglês nas provas importadas. [Guia oficial Spring ’26](https://help.salesforce.com/s/articleView?id=005298924&language=en_US&type=1)
 
-Os dois simulados fixos têm conjuntos próprios. A prova aleatória sorteia questões dos mesmos seis domínios com as cotas oficiais. A interface oferece estudo por tópico, caderno de erros e atividades práticas. Consulte o [guia de preparação do AI‑201](agentforce-specialist/docs/01-escopo-oficial.md).
+O simulador oferece duas provas autorais, duas importadas de `exam.html` e duas autorais de nível avançado. Cada prova fixa tem um conjunto próprio. A prova aleatória sorteia questões do banco com as cotas dos seis domínios. A interface oferece estudo por tópico, caderno de erros e atividades práticas. O guia de preparação descreve os padrões da fonte e as revisões do gabarito. [Guia de preparação do AI‑201](agentforce-specialist/docs/01-escopo-oficial.md)
 
 ## Platform Administrator
 
@@ -62,9 +62,11 @@ assets/app.js                      motor (genérico, lê window.EXAME)
 assets/app.css, assets/fonts.css   visual e fontes auto-hospedadas
 agentforce-specialist/
   exame.js                         escopo, domínios, referências e práticas do AI-201
-  banco/questoes.js                banco autoral editável e questões experimentais
+  banco/questoes.js                questões dos dois simulados autorais iniciais
+  banco/anexo.js                   questões importadas do exam.html e banco complementar
+  banco/avancados.js               questões autorais dos dois simulados avançados
   banco/simulados.js               composição dos simulados fixos
-  docs/01-escopo-oficial.md        guia de preparação e diferenças entre as fontes
+  docs/01-escopo-oficial.md        guia de preparação, padrões da fonte e revisão do gabarito
 platform-administrator/
   exame.js                         formato, domínios, pesos, cotas, tópicos, pontos-chave e pegadinhas
   banco/fonte/*.json               banco original extraído do HTML (fonte editável)

@@ -15,6 +15,7 @@
     busca: 'https://trailhead.salesforce.com/content/learn/modules/retrieval-augmented-generation-quick-look/augment-prompts-with-relevant-knowledge',
     script: 'https://developer.salesforce.com/docs/ai/agentforce/guide/ascript-blocks.html',
     raciocinio: 'https://developer.salesforce.com/docs/ai/agentforce/guide/ascript-flow.html',
+    parse: 'https://architect.salesforce.com/docs/architect/fundamentals/guide/hybrid-reasoning-agentforce-builder-agent-script',
     condicoes: 'https://developer.salesforce.com/docs/ai/agentforce/guide/ascript-ref-tools.html',
     acoes: 'https://developer.salesforce.com/docs/ai/agentforce/guide/ascript-ref-actions.html',
     canais: 'https://trailhead.salesforce.com/content/learn/trails/agentforce-for-service-build-route-and-troubleshoot-service-agent',

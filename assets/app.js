@@ -231,7 +231,7 @@
     };
     const histDe = sid => S.historico.filter(h => h.sid === sid);
     const linhas = SIMS.map(s => linhaSim(s.id, s.nome, s.nivel === 'avancado'
-      ? `<span class="chip">Avançado</span> · ${s.questoes.length} questões inéditas · ${EX.duracaoMin} min`
+      ? `<span class="chip">Avançado</span> · ${s.questoes.length} questões fixas · ${NQ} pontuadas`
       : `${s.questoes.length} questões fixas · ${EXPERIMENTAIS ? NQ + ' pontuadas' : COTAS_TXT + ' por domínio'}`, S.sessoes[s.id], histDe(s.id))).join('') +
       linhaSim('AL', 'Prova aleatória', `${NQ + EXPERIMENTAIS} questões sorteadas. Entre as pontuadas, prioriza as que você viu menos.`, S.sessoes.AL, histDe('AL'));
 
@@ -426,7 +426,7 @@
     try { host = q.ref ? new URL(q.ref).hostname : ''; } catch (e) { /* ref inválida: ignora */ }
     const referencia = q.ref && /^https:/i.test(q.ref) && (EX.refHosts || []).some(h => host === h || host.endsWith('.' + h))
       ? `<p class="nota"><a href="${esc(q.ref)}" target="_blank" rel="noopener noreferrer">Consultar documentação oficial</a></p>` : '';
-    const langExplicacao = EX.idiomaExplicacoes || q.lang;
+    const langExplicacao = q.langExplicacao || EX.idiomaExplicacoes || q.lang;
     return `<div class="feedback" role="status">
       <span class="res ${branco ? 'nada' : ok ? 'ok' : 'err'}">${branco ? 'Em branco' : ok ? ic('check') + 'Acertou' : ic('x') + 'Errou'}</span>
       <div><h3>Explicação</h3><div class="exp-txt"${langExplicacao ? ` lang="${langExplicacao}"` : ''}>${rico(q.explicacao)}</div>${referencia}
