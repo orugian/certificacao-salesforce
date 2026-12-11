@@ -6,6 +6,8 @@ window.SIMULADOS = [
   { id: 'S4', nome: 'Simulado 4' },
   { id: 'P1', nome: 'Simulado do HTML 1' },
   { id: 'P2', nome: 'Simulado do HTML 2' },
+  { id: 'V1', nome: 'Variante do HTML 1' },
+  { id: 'V2', nome: 'Variante do HTML 2' },
   { id: 'A1', nome: 'Simulado avançado 1', nivel: 'avancado' },
   { id: 'A2', nome: 'Simulado avançado 2', nivel: 'avancado' },
 ].map(simulado => ({
